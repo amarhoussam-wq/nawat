@@ -36,31 +36,35 @@ const [initiatives, activities] = await Promise.all([getInitiatives(), getActivi
   <!-- Initiatives Showcase with Status Filter -->
   <section class="bg-bgDark2 border-mainBorderDarker border-t py-16">
     <div class="content-container">
-      <div class="mb-10 flex flex-wrap gap-2" role="tablist" aria-label="Filter initiatives">
+      <div
+        class="mb-8 flex gap-2 overflow-x-auto pb-2 sm:mb-10 sm:flex-wrap sm:overflow-visible sm:pb-0"
+        role="tablist"
+        aria-label="Filter initiatives"
+      >
         <button
           type="button"
-          class="filter-btn contained-button px-4 py-2 text-xs font-semibold"
+          class="filter-btn contained-button shrink-0 px-4 py-2.5 text-xs font-semibold whitespace-nowrap"
           data-filter="all"
         >
           {t.initiatives.filters.all}
         </button>
         <button
           type="button"
-          class="filter-btn outlined-button px-4 py-2 text-xs font-semibold"
+          class="filter-btn outlined-button shrink-0 px-4 py-2.5 text-xs font-semibold whitespace-nowrap"
           data-filter="proposed"
         >
           {t.initiatives.filters.proposed}
         </button>
         <button
           type="button"
-          class="filter-btn outlined-button px-4 py-2 text-xs font-semibold"
+          class="filter-btn outlined-button shrink-0 px-4 py-2.5 text-xs font-semibold whitespace-nowrap"
           data-filter="in_progress"
         >
           {t.initiatives.filters.in_progress}
         </button>
         <button
           type="button"
-          class="filter-btn outlined-button px-4 py-2 text-xs font-semibold"
+          class="filter-btn outlined-button shrink-0 px-4 py-2.5 text-xs font-semibold whitespace-nowrap"
           data-filter="completed"
         >
           {t.initiatives.filters.completed}

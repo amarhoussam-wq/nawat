@@ -34,23 +34,20 @@ const locales: { code: Locale; label: string }[] = [
 ];
 ---
 
-<header
-  class="fixed top-0 right-0 left-0 z-40 transition-all duration-500"
-  id="main-nav"
->
-  <div class="content-container pt-4">
+<header class="fixed top-0 right-0 left-0 z-40 transition-all duration-500" id="main-nav">
+  <div class="content-container pt-3 sm:pt-4">
     <nav
-      class="border-mainBorderFaintest bg-bgDark1/70 flex h-16 items-center justify-between gap-4 rounded-2xl border px-5 backdrop-blur-2xl transition-all duration-500"
+      class="border-mainBorderFaintest bg-bgDark1/75 flex h-14 items-center justify-between gap-3 rounded-2xl border px-4 backdrop-blur-2xl transition-all duration-500 sm:h-16 sm:px-5"
       aria-label="Main navigation"
     >
       <a
         href={getLocalePath(locale, '/')}
-        class="group flex items-center gap-3 focus-visible:outline-none"
+        class="group flex items-center gap-2.5 focus-visible:outline-none sm:gap-3"
         aria-label="NAWAT Home"
       >
-        <NawatLogo size={32} />
+        <NawatLogo size={30} />
         <div class="flex items-baseline gap-2.5">
-          <span class="font-Inter text-primaryText text-base font-bold tracking-[0.24em]">
+          <span class="font-Inter text-primaryText text-sm font-bold tracking-[0.22em] sm:text-base sm:tracking-[0.24em]">
             NAWAT
           </span>
           <span class="text-secondaryText/60 hidden text-[10px] tracking-widest xl:inline">
@@ -85,7 +82,7 @@ const locales: { code: Locale; label: string }[] = [
         }
       </div>
 
-      <!-- Language Switcher + CTA -->
+      <!-- Desktop Language Switcher + CTA -->
       <div class="hidden items-center gap-3 lg:flex">
         <div
           class="border-mainBorderFaintest bg-bgDark2/70 flex items-center rounded-full border p-0.5"
@@ -110,70 +107,103 @@ const locales: { code: Locale; label: string }[] = [
           }
         </div>
 
-        <a
-          href={getLocalePath(locale, '/voice')}
-          class="contained-button px-5 py-2 text-xs font-semibold"
-        >
+        <a href={getLocalePath(locale, '/voice')} class="contained-button px-5 py-2 text-xs">
           {t.hero.ctaVoice}
         </a>
       </div>
 
-      <!-- Mobile Menu Button -->
-      <button
-        class="border-mainBorderSubtler bg-bgDark2/80 hover:border-primaryColor/50 flex h-9 w-9 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-full border lg:hidden"
-        id="mobile-menu-toggle"
-        aria-label="Toggle navigation menu"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        type="button"
-      >
-        <span class="bg-primaryText block h-0.5 w-4 rounded-full"></span>
-        <span class="bg-primaryColor block h-0.5 w-4 rounded-full"></span>
-      </button>
+      <!-- Mobile Quick Language + Animated Menu Toggle -->
+      <div class="flex items-center gap-2 lg:hidden">
+        <a
+          href={switchLocalePath(currentPath, locale === 'ar' ? 'fr' : locale === 'fr' ? 'en' : 'ar')}
+          class="font-Inter border-mainBorderFaintest bg-bgDark2/80 text-secondaryText hover:text-primaryText flex h-9 items-center rounded-xl border px-2.5 text-[11px] font-bold tracking-wider uppercase active:scale-95"
+          aria-label="Switch language"
+        >
+          {locale.toUpperCase()}
+        </a>
+
+        <button
+          class="border-mainBorderSubtler bg-bgDark2/80 hover:border-primaryColor/50 relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-transform active:scale-95"
+          id="mobile-menu-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          type="button"
+        >
+          <span
+            id="burger-line-1"
+            class="bg-primaryText absolute h-0.5 w-4 -translate-y-1 rounded-full transition-all duration-300"
+          ></span>
+          <span
+            id="burger-line-2"
+            class="bg-primaryColor absolute h-0.5 w-4 translate-y-1 rounded-full transition-all duration-300"
+          ></span>
+        </button>
+      </div>
     </nav>
   </div>
 
-  <!-- Mobile Menu Drawer -->
+  <!-- Luxury Full-Screen Mobile Glass Drawer -->
   <div
-    class="bg-bgDark1/98 border-mainBorderSubtler mx-4 mt-2 hidden flex-col gap-1.5 rounded-2xl border p-5 backdrop-blur-2xl lg:hidden"
+    class="bg-bgDark1/96 pointer-events-none fixed inset-0 top-[4.5rem] z-50 flex flex-col justify-between overflow-y-auto px-5 pt-4 pb-8 opacity-0 backdrop-blur-2xl transition-all duration-300 lg:hidden"
     id="mobile-menu"
+    aria-hidden="true"
   >
-    {
-      navbarLinks.map(({ href, label }) => (
-        <a
-          href={href}
-          class:list={[
-            'mobile-nav-link rounded-xl px-4 py-3 text-sm font-medium transition-colors',
-            isActive(href)
-              ? 'bg-primaryColor/15 text-primaryText border-primaryColor/30 border'
-              : 'text-secondaryText hover:bg-bgDark3 hover:text-primaryText',
-          ]}
-        >
-          {label}
-        </a>
-      ))
-    }
-
-    <div class="border-mainBorderDarker mt-3 flex items-center justify-between border-t pt-4">
-      <div class="border-mainBorderSubtler bg-bgDark2 flex items-center rounded-full border p-1">
-        {
-          locales.map(({ code, label }) => (
+    <div class="space-y-1.5">
+      {
+        navbarLinks.map(({ href, label }, idx) => {
+          const active = isActive(href);
+          return (
             <a
-              href={switchLocalePath(currentPath, code)}
+              href={href}
               class:list={[
-                'font-Inter rounded-full px-3 py-1 text-xs font-semibold transition-all',
-                locale === code
-                  ? 'bg-primaryColor text-white'
-                  : 'text-secondaryText hover:text-primaryText',
+                'mobile-nav-link flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-semibold transition-all duration-200 active:scale-[0.985]',
+                active
+                  ? 'bg-primaryColor/14 text-primaryText border-primaryColor/30 border'
+                  : 'text-secondaryText hover:bg-white/[0.04] hover:text-primaryText border border-transparent',
               ]}
             >
-              {label}
+              <span>{label}</span>
+              <span
+                class:list={[
+                  'font-Inter text-[11px] tracking-widest',
+                  active ? 'text-primaryColor font-bold' : 'text-secondaryText/40',
+                ]}
+              >
+                0{idx + 1}
+              </span>
             </a>
-          ))
-        }
+          );
+        })
+      }
+    </div>
+
+    <div class="border-mainBorderDarker mt-6 space-y-4 border-t pt-5">
+      <div class="flex items-center justify-between">
+        <span class="text-secondaryText text-xs font-medium">{t.location}</span>
+        <div class="border-mainBorderSubtler bg-bgDark2 flex items-center rounded-full border p-1">
+          {
+            locales.map(({ code, label }) => (
+              <a
+                href={switchLocalePath(currentPath, code)}
+                class:list={[
+                  'font-Inter rounded-full px-3.5 py-1.5 text-xs font-bold transition-all',
+                  locale === code
+                    ? 'bg-primaryColor text-white'
+                    : 'text-secondaryText hover:text-primaryText',
+                ]}
+              >
+                {label}
+              </a>
+            ))
+          }
+        </div>
       </div>
 
-      <a href={getLocalePath(locale, '/voice')} class="contained-button px-5 py-2.5 text-xs">
+      <a
+        href={getLocalePath(locale, '/voice')}
+        class="contained-button w-full py-3.5 text-sm shadow-[0_8px_28px_rgba(239,52,71,0.35)]"
+      >
         {t.hero.ctaVoice}
       </a>
     </div>
@@ -184,31 +214,46 @@ const locales: { code: Locale; label: string }[] = [
   const initNavbar = () => {
     const toggle = document.getElementById('mobile-menu-toggle');
     const menu = document.getElementById('mobile-menu');
+    const line1 = document.getElementById('burger-line-1');
+    const line2 = document.getElementById('burger-line-2');
 
-    const closeMenu = () => {
-      menu?.classList.add('hidden');
-      menu?.classList.remove('flex');
-      toggle?.setAttribute('aria-expanded', 'false');
+    const setOpenState = (open: boolean) => {
+      if (!menu || !toggle) return;
+      if (open) {
+        menu.classList.remove('pointer-events-none', 'opacity-0');
+        menu.classList.add('pointer-events-auto', 'opacity-100');
+        menu.setAttribute('aria-hidden', 'false');
+        toggle.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        line1?.classList.remove('-translate-y-1');
+        line1?.classList.add('rotate-45');
+        line2?.classList.remove('translate-y-1');
+        line2?.classList.add('-rotate-45');
+      } else {
+        menu.classList.add('pointer-events-none', 'opacity-0');
+        menu.classList.remove('pointer-events-auto', 'opacity-100');
+        menu.setAttribute('aria-hidden', 'true');
+        toggle.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+        line1?.classList.add('-translate-y-1');
+        line1?.classList.remove('rotate-45');
+        line2?.classList.add('translate-y-1');
+        line2?.classList.remove('-rotate-45');
+      }
     };
 
     toggle?.addEventListener('click', () => {
-      const isOpen = menu?.classList.contains('flex');
-      if (isOpen) {
-        closeMenu();
-      } else {
-        menu?.classList.remove('hidden');
-        menu?.classList.add('flex');
-        toggle?.setAttribute('aria-expanded', 'true');
-      }
+      const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+      setOpenState(!isOpen);
     });
 
     document.querySelectorAll('.mobile-nav-link').forEach((link) => {
-      link.addEventListener('click', closeMenu);
+      link.addEventListener('click', () => setOpenState(false));
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && menu?.classList.contains('flex')) {
-        closeMenu();
+      if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+        setOpenState(false);
         toggle?.focus();
       }
     });

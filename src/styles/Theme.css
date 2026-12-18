@@ -213,7 +213,7 @@
 }
 
 .form-input {
-  @apply border-mainBorderSubtler bg-bgDark1/70 text-primaryText hover:border-primaryColor/55 focus:border-primaryColor placeholder:text-secondaryText/55 w-full rounded-xl border px-4 py-3 text-sm transition duration-200 outline-none;
+  @apply border-mainBorderSubtler bg-bgDark1/70 text-primaryText hover:border-primaryColor/55 focus:border-primaryColor placeholder:text-secondaryText/55 w-full rounded-xl border px-4 py-3.5 text-base transition duration-200 outline-none sm:py-3 sm:text-sm;
 }
 
 @media (prefers-reduced-motion: reduce) {

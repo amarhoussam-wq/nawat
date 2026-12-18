@@ -43,7 +43,7 @@ const ogLocale = locale === 'ar' ? 'ar_DZ' : locale === 'fr' ? 'fr_FR' : 'en_US'
 <html lang={locale} dir={dir} class="bg-bgDark1">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={`${siteUrl}${Astro.url.pathname}`} />
     <meta name="generator" content={Astro.generator} />
@@ -100,6 +100,7 @@ const ogLocale = locale === 'ar' ? 'ar_DZ' : locale === 'fr' ? 'fr_FR' : 'en_US'
         background-color: #090d15;
         overflow-x: hidden;
         scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
       }
 
       .fade-in {

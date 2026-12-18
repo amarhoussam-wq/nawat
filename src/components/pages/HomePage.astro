@@ -59,49 +59,49 @@ const orbs = [
     <Navbar locale={locale} />
 
     <!-- ══════════ HERO (DONNER.X / LABNEXA SIGNATURE) ══════════ -->
-    <section class="relative z-10 flex flex-col items-center px-5 pt-32 pb-16 text-center md:pt-40">
+    <section class="relative z-10 flex flex-col items-center px-4 pt-24 pb-12 text-center sm:px-5 sm:pt-32 md:pt-40 md:pb-16">
       <div
-        class="animate-fade-in-up mb-6 inline-flex items-center gap-2.5 rounded-full px-5 py-2 text-xs font-bold text-[#F5F5F5]"
+        class="animate-fade-in-up mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-bold text-[#F5F5F5] sm:mb-6 sm:px-5 sm:py-2 sm:text-xs"
         style="background: rgba(239,52,71,0.1); border: 1px solid rgba(239,52,71,0.28);"
       >
-        <span class="h-2 w-2 animate-pulse rounded-full bg-[#EF3447]"></span>
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-[#EF3447] sm:h-2 sm:w-2"></span>
         <span>{t.hero.badge}</span>
       </div>
 
       <h1
-        class="animate-fade-in-up mx-auto mb-5 max-w-4xl text-4xl leading-[1.18] font-black tracking-tight text-[#F5F5F5] sm:text-6xl lg:text-7xl"
+        class="animate-fade-in-up mx-auto mb-4 max-w-4xl text-[1.95rem] leading-[1.25] font-black tracking-tight text-[#F5F5F5] sm:mb-5 sm:text-5xl lg:text-7xl"
         style="animation-delay: 0.08s;"
       >
         <span class="gradient-text-animated">{t.hero.mainSlogan}</span>
       </h1>
 
       <p
-        class="animate-fade-in-up mb-4 text-lg font-bold text-[#EF3447] sm:text-xl"
+        class="animate-fade-in-up mb-3 text-base font-bold text-[#EF3447] sm:mb-4 sm:text-xl"
         style="animation-delay: 0.16s;"
       >
         {t.hero.secondarySlogan}
       </p>
 
       <p
-        class="animate-fade-in-up mb-10 max-w-2xl text-base leading-relaxed text-[#929AAA] sm:text-lg"
+        class="animate-fade-in-up mb-8 max-w-2xl text-sm leading-relaxed text-[#929AAA] sm:mb-10 sm:text-lg"
         style="animation-delay: 0.24s;"
       >
         {t.hero.intro}
       </p>
 
       <div
-        class="animate-fade-in-up mb-16 flex flex-wrap items-center justify-center gap-4"
+        class="animate-fade-in-up mb-12 flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:mb-16 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:gap-4"
         style="animation-delay: 0.32s;"
       >
         <a
           href={getLocalePath(locale, '/vision')}
-          class="contained-button animate-pulse-glow px-8 py-4 text-base"
+          class="contained-button animate-pulse-glow w-full px-8 py-3.5 text-sm sm:w-auto sm:py-4 sm:text-base"
         >
           {t.hero.ctaVision}
         </a>
         <a
           href={getLocalePath(locale, '/voice')}
-          class="outlined-button px-8 py-4 text-base"
+          class="outlined-button flex w-full items-center justify-center px-8 py-3.5 text-sm sm:w-auto sm:py-4 sm:text-base"
         >
           {t.hero.ctaVoice}
         </a>
@@ -111,7 +111,7 @@ const orbs = [
       <div class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 text-start md:grid-cols-2">
         <!-- Portal 1: Programs & Innovation -->
         <div
-          class="portal-card fade-in group relative overflow-hidden rounded-3xl p-8 transition-[border-color,box-shadow] duration-300"
+          class="portal-card fade-in group relative overflow-hidden rounded-3xl p-6 transition-[border-color,box-shadow] duration-300 active:scale-[0.99] sm:p-8"
           style="background: linear-gradient(145deg, rgba(239,52,71,0.13), rgba(23,29,41,0.75)); border: 1px solid rgba(239,52,71,0.28); box-shadow: 0 16px 44px rgba(239,52,71,0.1);"
         >
           <div
@@ -151,7 +151,7 @@ const orbs = [
 
         <!-- Portal 2: Youth Voice & Community -->
         <div
-          class="portal-card fade-in group relative overflow-hidden rounded-3xl p-8 transition-[border-color,box-shadow] duration-300"
+          class="portal-card fade-in group relative overflow-hidden rounded-3xl p-6 transition-[border-color,box-shadow] duration-300 active:scale-[0.99] sm:p-8"
           style="background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(17,24,39,0.85)); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 44px rgba(0,0,0,0.25);"
         >
           <div
