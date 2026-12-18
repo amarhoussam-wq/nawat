@@ -3,11 +3,11 @@ import { MongoClient, type Db } from 'mongodb';
 let clientPromise: Promise<MongoClient> | null = null;
 
 function getMongoUri(): string {
-  return (import.meta.env.MONGODB_URI || process.env.MONGODB_URI || '').trim();
+  return (process.env.MONGODB_URI || import.meta.env.MONGODB_URI || '').trim();
 }
 
 function getMongoDbName(): string {
-  return (import.meta.env.MONGODB_DB_NAME || process.env.MONGODB_DB_NAME || 'nawat').trim();
+  return (process.env.MONGODB_DB_NAME || import.meta.env.MONGODB_DB_NAME || 'nawat').trim();
 }
 
 export function isMongoConfigured(): boolean {

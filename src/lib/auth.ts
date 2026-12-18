@@ -11,8 +11,8 @@ interface SessionPayload {
 
 function getSessionSecret(): string {
   return (
-    import.meta.env.ADMIN_SESSION_SECRET ||
     process.env.ADMIN_SESSION_SECRET ||
+    import.meta.env.ADMIN_SESSION_SECRET ||
     'dev-only-insecure-secret-change-in-env'
   );
 }
@@ -87,8 +87,10 @@ export async function authenticateAdmin(
     return { ok: false, error: 'Email and password are required.' };
   }
 
-  const envEmail = (import.meta.env.ADMIN_EMAIL || process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-  const envPass = import.meta.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || '';
+  const rawEmail = process.env.ADMIN_EMAIL || import.meta.env.ADMIN_EMAIL || '';
+  const rawPass = process.env.ADMIN_PASSWORD || import.meta.env.ADMIN_PASSWORD || '';
+  const envEmail = rawEmail.trim().replace(/^["']|["']$/g, '').toLowerCase();
+  const envPass = rawPass.replace(/^["']|["']$/g, '');
 
   if (!envEmail || !envPass) {
     return {
