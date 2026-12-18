@@ -59,12 +59,16 @@ export function getAdminSession(cookies: AstroCookies): SessionPayload | null {
   return verifySessionToken(token);
 }
 
-export function setAdminSessionCookie(cookies: AstroCookies, email: string): void {
+export function setAdminSessionCookie(
+  cookies: AstroCookies,
+  email: string,
+  isHttps = false
+): void {
   const token = createSessionToken(email);
   cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: import.meta.env.PROD,
+    secure: isHttps,
     path: '/',
     maxAge: SESSION_TTL_MS / 1000,
   });

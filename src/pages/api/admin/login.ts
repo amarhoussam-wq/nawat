@@ -3,7 +3,7 @@ import { authenticateAdmin, setAdminSessionCookie } from '../../../lib/auth';
 import { checkRateLimit, getClientIp } from '../../../lib/rate-limit';
 import { cleanString } from '../../../lib/validation';
 
-export const POST: APIRoute = async ({ request, cookies }) => {
+export const POST: APIRoute = async ({ request, cookies, url }) => {
   const ip = getClientIp(request);
   const rate = checkRateLimit(`admin-login:${ip}`, 10, 300_000);
   if (!rate.allowed) {
@@ -34,7 +34,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     });
   }
 
-  setAdminSessionCookie(cookies, auth.email);
+  const isHttps =
+    url.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
+  setAdminSessionCookie(cookies, auth.email, isHttps);
   return new Response(JSON.stringify({ ok: true, email: auth.email }), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
