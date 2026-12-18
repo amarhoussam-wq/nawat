@@ -12,7 +12,7 @@ import {
   getSiteContactInfo,
   getSubmissions,
 } from '../../lib/db';
-import { isSupabaseConfigured } from '../../lib/supabase';
+import { isMongoConfigured } from '../../lib/mongo';
 import { VALID_INITIATIVE_STATUSES, VALID_SUBMISSION_STATUSES } from '../../lib/validation';
 
 const session = getAdminSession(Astro.cookies);
@@ -32,7 +32,7 @@ const [stats, submissions, initiatives, programs, activities, messages, founder,
     getSiteContactInfo(),
   ]);
 
-const usingSupabase = isSupabaseConfigured();
+const usingMongo = isMongoConfigured();
 const founderFields = [
   { key: 'name', label: 'Founder Name' },
   { key: 'bio', label: 'Short Bio' },
@@ -59,12 +59,12 @@ const founderFields = [
             <span
               class:list={[
                 'ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold',
-                usingSupabase
+                usingMongo
                   ? 'bg-emerald-500/15 text-emerald-300'
                   : 'bg-amber-500/15 text-amber-300',
               ]}
             >
-              {usingSupabase ? 'Supabase PostgreSQL' : 'Local Dev Store'}
+              {usingMongo ? 'MongoDB Connected' : 'Local Dev Store'}
             </span>
           </div>
         </div>

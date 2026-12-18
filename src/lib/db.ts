@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { getMongoDb, isMongoConfigured } from './mongo';
 import {
   SEED_ACTIVITIES,
   SEED_CONTACT_INFO,
@@ -8,7 +9,6 @@ import {
   SEED_INITIATIVES,
   SEED_PROGRAMS,
 } from './seed';
-import { getSupabaseAdminClient, isSupabaseConfigured } from './supabase';
 import type {
   Activity,
   AdminStats,
@@ -58,17 +58,26 @@ async function writeLocalDb(data: LocalDatabase): Promise<void> {
   await fs.writeFile(LOCAL_DB_PATH, JSON.stringify(data, null, 2), 'utf8');
 }
 
+function stripMongoId<T>(doc: T & { _id?: unknown }): T {
+  const copy = { ...doc };
+  delete copy._id;
+  return copy as T;
+}
+
 // ---------------- PROGRAMS ----------------
 
 export async function getPrograms(includeInactive = false): Promise<Program[]> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      let query = sb.from('programs').select('*').order('order_index', { ascending: true });
-      if (!includeInactive) query = query.eq('is_active', true);
-      const { data, error } = await query;
-      if (!error && data && data.length > 0) return data as Program[];
-      if (!error && data && data.length === 0) return SEED_PROGRAMS;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection<Program>('programs');
+      const count = await col.countDocuments();
+      if (count === 0) {
+        await col.insertMany(SEED_PROGRAMS.map((p) => ({ ...p })));
+      }
+      const filter = includeInactive ? {} : { is_active: true };
+      const docs = await col.find(filter).sort({ order_index: 1 }).toArray();
+      return docs.map(stripMongoId);
     }
   }
   const db = await readLocalDb();
@@ -80,22 +89,24 @@ export async function updateProgram(
   id: string,
   updates: Partial<Program>
 ): Promise<Program | null> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('programs')
-        .update({ ...updates, updated_at: new Date().toISOString() })
-        .eq('id', id)
-        .select()
-        .single();
-      if (!error && data) return data as Program;
+  const now = new Date().toISOString();
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const res = await db
+        .collection<Program>('programs')
+        .findOneAndUpdate(
+          { id },
+          { $set: { ...updates, updated_at: now } },
+          { returnDocument: 'after' }
+        );
+      return res ? stripMongoId(res) : null;
     }
   }
   const db = await readLocalDb();
   const idx = db.programs.findIndex((p) => p.id === id);
   if (idx === -1) return null;
-  db.programs[idx] = { ...db.programs[idx], ...updates, updated_at: new Date().toISOString() };
+  db.programs[idx] = { ...db.programs[idx], ...updates, updated_at: now };
   await writeLocalDb(db);
   return db.programs[idx];
 }
@@ -103,14 +114,16 @@ export async function updateProgram(
 // ---------------- INITIATIVES ----------------
 
 export async function getInitiatives(): Promise<Initiative[]> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('initiatives')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (!error && data) return data as Initiative[];
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection<Initiative>('initiatives');
+      const count = await col.countDocuments();
+      if (count === 0) {
+        await col.insertMany(SEED_INITIATIVES.map((i) => ({ ...i })));
+      }
+      const docs = await col.find({}).sort({ created_at: -1 }).toArray();
+      return docs.map(stripMongoId);
     }
   }
   const db = await readLocalDb();
@@ -129,11 +142,11 @@ export async function createInitiative(
     created_at: now,
     updated_at: now,
   };
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb.from('initiatives').insert(record).select().single();
-      if (!error && data) return data as Initiative;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      await db.collection<Initiative>('initiatives').insertOne({ ...record });
+      return record;
     }
   }
   const db = await readLocalDb();
@@ -147,16 +160,17 @@ export async function updateInitiative(
   updates: Partial<Initiative>
 ): Promise<Initiative | null> {
   const now = new Date().toISOString();
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('initiatives')
-        .update({ ...updates, updated_at: now })
-        .eq('id', id)
-        .select()
-        .single();
-      if (!error && data) return data as Initiative;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const res = await db
+        .collection<Initiative>('initiatives')
+        .findOneAndUpdate(
+          { id },
+          { $set: { ...updates, updated_at: now } },
+          { returnDocument: 'after' }
+        );
+      return res ? stripMongoId(res) : null;
     }
   }
   const db = await readLocalDb();
@@ -168,11 +182,11 @@ export async function updateInitiative(
 }
 
 export async function deleteInitiative(id: string): Promise<boolean> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { error } = await sb.from('initiatives').delete().eq('id', id);
-      if (!error) return true;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const res = await db.collection<Initiative>('initiatives').deleteOne({ id });
+      return res.deletedCount > 0;
     }
   }
   const db = await readLocalDb();
@@ -185,14 +199,16 @@ export async function deleteInitiative(id: string): Promise<boolean> {
 // ---------------- ACTIVITIES ----------------
 
 export async function getActivities(): Promise<Activity[]> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('activities')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (!error && data) return data as Activity[];
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const col = db.collection<Activity>('activities');
+      const count = await col.countDocuments();
+      if (count === 0) {
+        await col.insertMany(SEED_ACTIVITIES.map((a) => ({ ...a })));
+      }
+      const docs = await col.find({}).sort({ created_at: -1 }).toArray();
+      return docs.map(stripMongoId);
     }
   }
   const db = await readLocalDb();
@@ -211,11 +227,11 @@ export async function createActivity(
     created_at: now,
     updated_at: now,
   };
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb.from('activities').insert(record).select().single();
-      if (!error && data) return data as Activity;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      await db.collection<Activity>('activities').insertOne({ ...record });
+      return record;
     }
   }
   const db = await readLocalDb();
@@ -225,11 +241,11 @@ export async function createActivity(
 }
 
 export async function deleteActivity(id: string): Promise<boolean> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { error } = await sb.from('activities').delete().eq('id', id);
-      if (!error) return true;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const res = await db.collection<Activity>('activities').deleteOne({ id });
+      return res.deletedCount > 0;
     }
   }
   const db = await readLocalDb();
@@ -242,14 +258,15 @@ export async function deleteActivity(id: string): Promise<boolean> {
 // ---------------- YOUTH SUBMISSIONS (PRIVATE) ----------------
 
 export async function getSubmissions(): Promise<YouthSubmission[]> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('youth_submissions')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (!error && data) return data as YouthSubmission[];
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const docs = await db
+        .collection<YouthSubmission>('youth_submissions')
+        .find({})
+        .sort({ created_at: -1 })
+        .toArray();
+      return docs.map(stripMongoId);
     }
   }
   const db = await readLocalDb();
@@ -270,11 +287,11 @@ export async function createSubmission(
     created_at: now,
     updated_at: now,
   };
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb.from('youth_submissions').insert(record).select().single();
-      if (!error && data) return data as YouthSubmission;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      await db.collection<YouthSubmission>('youth_submissions').insertOne({ ...record });
+      return record;
     }
   }
   const db = await readLocalDb();
@@ -292,16 +309,13 @@ export async function updateSubmissionStatus(
   const patch: Partial<YouthSubmission> = { status, updated_at: now };
   if (typeof adminNotes === 'string') patch.admin_notes = adminNotes;
 
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('youth_submissions')
-        .update(patch)
-        .eq('id', id)
-        .select()
-        .single();
-      if (!error && data) return data as YouthSubmission;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const res = await db
+        .collection<YouthSubmission>('youth_submissions')
+        .findOneAndUpdate({ id }, { $set: patch }, { returnDocument: 'after' });
+      return res ? stripMongoId(res) : null;
     }
   }
   const db = await readLocalDb();
@@ -315,14 +329,15 @@ export async function updateSubmissionStatus(
 // ---------------- CONTACT MESSAGES (PRIVATE) ----------------
 
 export async function getContactMessages(): Promise<ContactMessage[]> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('contact_messages')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (!error && data) return data as ContactMessage[];
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const docs = await db
+        .collection<ContactMessage>('contact_messages')
+        .find({})
+        .sort({ created_at: -1 })
+        .toArray();
+      return docs.map(stripMongoId);
     }
   }
   const db = await readLocalDb();
@@ -340,11 +355,11 @@ export async function createContactMessage(
     status: 'unread',
     created_at: new Date().toISOString(),
   };
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb.from('contact_messages').insert(record).select().single();
-      if (!error && data) return data as ContactMessage;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      await db.collection<ContactMessage>('contact_messages').insertOne({ ...record });
+      return record;
     }
   }
   const db = await readLocalDb();
@@ -357,16 +372,13 @@ export async function updateContactMessageStatus(
   id: string,
   status: ContactStatus
 ): Promise<ContactMessage | null> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('contact_messages')
-        .update({ status })
-        .eq('id', id)
-        .select()
-        .single();
-      if (!error && data) return data as ContactMessage;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const res = await db
+        .collection<ContactMessage>('contact_messages')
+        .findOneAndUpdate({ id }, { $set: { status } }, { returnDocument: 'after' });
+      return res ? stripMongoId(res) : null;
     }
   }
   const db = await readLocalDb();
@@ -379,16 +391,21 @@ export async function updateContactMessageStatus(
 
 // ---------------- SITE CONTENT (FOUNDER & CONTACT INFO) ----------------
 
+interface SiteContentDoc<T> {
+  key: string;
+  value_json: T;
+  updated_at: string;
+}
+
 export async function getFounderProfile(): Promise<FounderProfile> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('site_content')
-        .select('value_json')
-        .eq('key', 'founder_profile')
-        .single();
-      if (!error && data?.value_json) return data.value_json as FounderProfile;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const doc = await db
+        .collection<SiteContentDoc<FounderProfile>>('site_content')
+        .findOne({ key: 'founder_profile' });
+      if (doc?.value_json) return doc.value_json;
+      return SEED_FOUNDER;
     }
   }
   const db = await readLocalDb();
@@ -396,14 +413,21 @@ export async function getFounderProfile(): Promise<FounderProfile> {
 }
 
 export async function updateFounderProfile(profile: FounderProfile): Promise<FounderProfile> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      await sb.from('site_content').upsert({
-        key: 'founder_profile',
-        value_json: profile,
-        updated_at: new Date().toISOString(),
-      });
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      await db.collection<SiteContentDoc<FounderProfile>>('site_content').updateOne(
+        { key: 'founder_profile' },
+        {
+          $set: {
+            key: 'founder_profile',
+            value_json: profile,
+            updated_at: new Date().toISOString(),
+          },
+        },
+        { upsert: true }
+      );
+      return profile;
     }
   }
   const db = await readLocalDb();
@@ -413,15 +437,14 @@ export async function updateFounderProfile(profile: FounderProfile): Promise<Fou
 }
 
 export async function getSiteContactInfo(): Promise<SiteContactInfo> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      const { data, error } = await sb
-        .from('site_content')
-        .select('value_json')
-        .eq('key', 'contact_info')
-        .single();
-      if (!error && data?.value_json) return data.value_json as SiteContactInfo;
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      const doc = await db
+        .collection<SiteContentDoc<SiteContactInfo>>('site_content')
+        .findOne({ key: 'contact_info' });
+      if (doc?.value_json) return doc.value_json;
+      return SEED_CONTACT_INFO;
     }
   }
   const db = await readLocalDb();
@@ -429,14 +452,21 @@ export async function getSiteContactInfo(): Promise<SiteContactInfo> {
 }
 
 export async function updateSiteContactInfo(info: SiteContactInfo): Promise<SiteContactInfo> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    if (sb) {
-      await sb.from('site_content').upsert({
-        key: 'contact_info',
-        value_json: info,
-        updated_at: new Date().toISOString(),
-      });
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    if (db) {
+      await db.collection<SiteContentDoc<SiteContactInfo>>('site_content').updateOne(
+        { key: 'contact_info' },
+        {
+          $set: {
+            key: 'contact_info',
+            value_json: info,
+            updated_at: new Date().toISOString(),
+          },
+        },
+        { upsert: true }
+      );
+      return info;
     }
   }
   const db = await readLocalDb();

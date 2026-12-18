@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 import type { AstroCookies } from 'astro';
-import { getSupabaseAuthClient, isSupabaseConfigured } from './supabase';
 
 export const SESSION_COOKIE_NAME = 'next_admin_session';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
@@ -84,36 +83,13 @@ export async function authenticateAdmin(
     return { ok: false, error: 'Email and password are required.' };
   }
 
-  // 1. Prefer Supabase Auth when configured
-  if (isSupabaseConfigured()) {
-    const client = getSupabaseAuthClient();
-    if (client) {
-      const { data, error } = await client.auth.signInWithPassword({
-        email: cleanEmail,
-        password,
-      });
-      if (!error && data.user?.email) {
-        return { ok: true, email: data.user.email };
-      }
-      // If Supabase Auth fails, also check explicit env fallback only if configured
-      const envEmail = (import.meta.env.ADMIN_EMAIL || process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-      const envPass = import.meta.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || '';
-      if (envEmail && envPass && cleanEmail === envEmail && password === envPass) {
-        return { ok: true, email: cleanEmail };
-      }
-      return { ok: false, error: 'Invalid credentials.' };
-    }
-  }
-
-  // 2. Local env-based admin auth (when Supabase is not yet configured)
   const envEmail = (import.meta.env.ADMIN_EMAIL || process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   const envPass = import.meta.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || '';
 
   if (!envEmail || !envPass) {
     return {
       ok: false,
-      error:
-        'Admin credentials are not configured. Set SUPABASE_URL + SUPABASE_ANON_KEY or ADMIN_EMAIL + ADMIN_PASSWORD in .env.',
+      error: 'Admin credentials are not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD in .env.',
     };
   }
 

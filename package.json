@@ -43,8 +43,8 @@
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@fontsource/inter": "^5.2.8",
     "@fontsource/playfair-display": "^5.2.8",
-    "@supabase/supabase-js": "^2.120.1",
-    "astro": "^6.1.4"
+    "astro": "^6.1.4",
+    "mongodb": "^7.10.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.8",
