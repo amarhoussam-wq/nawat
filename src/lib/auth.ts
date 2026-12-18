@@ -89,8 +89,8 @@ export async function authenticateAdmin(
 
   const rawEmail = process.env.ADMIN_EMAIL || import.meta.env.ADMIN_EMAIL || '';
   const rawPass = process.env.ADMIN_PASSWORD || import.meta.env.ADMIN_PASSWORD || '';
-  const envEmail = rawEmail.trim().replace(/^["']|["']$/g, '').toLowerCase();
-  const envPass = rawPass.replace(/^["']|["']$/g, '');
+  const envEmail = rawEmail.trim().replace(/^["']|["']$/g, '').trim().toLowerCase();
+  const envPass = rawPass.trim().replace(/^["']|["']$/g, '').trim();
 
   if (!envEmail || !envPass) {
     return {
