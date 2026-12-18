@@ -1,0 +1,102 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../Navbar.astro';
+import Footer from '../Footer.astro';
+import ProgramIcon from '../ProgramIcon.astro';
+import ScrollUpButton from '../ScrollUpButton.astro';
+import { getLocalePath, pickLocalized, translations } from '../../i18n/translations';
+import { getPrograms } from '../../lib/db';
+import type { Locale } from '../../lib/types';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'ar' } = Astro.props;
+const t = translations[locale];
+const programs = await getPrograms();
+---
+
+<Layout
+  title={`${t.nav.programs} — ${t.brand}`}
+  description={t.programs.intro}
+  locale={locale}
+>
+  <Navbar locale={locale} />
+
+  <section class="bg-bgDark1 relative overflow-hidden pt-32 pb-16 md:pt-44">
+    <div class="next-ambient-glow pointer-events-none absolute inset-0"></div>
+    <div class="content-container relative z-10 max-w-4xl">
+      <span class="block-subtitle">{t.programs.subtitle}</span>
+      <h1 class="block-big-title mt-4">{t.programs.title}</h1>
+      <p class="content-text-gray mt-6 text-lg leading-relaxed">{t.programs.intro}</p>
+    </div>
+  </section>
+
+  <section class="bg-bgDark2 border-mainBorderDarker border-t py-16 pb-24">
+    <div class="content-container space-y-8">
+      {
+        programs.map((prog, index) => {
+          const details =
+            (prog[`details_${locale}` as keyof typeof prog] as string[] | undefined) ||
+            prog.details_ar;
+          return (
+            <article
+              id={prog.slug}
+              class="fade-in card next-card-accent scroll-mt-28 p-8 md:p-10"
+            >
+              <div class="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+                <div class="lg:w-1/2">
+                  <div class="mb-5 flex items-center gap-4">
+                    <div class="bg-primaryColor/15 text-primaryColor border-primaryColor/30 flex h-12 w-12 items-center justify-center rounded-xl border">
+                      <ProgramIcon name={prog.icon} size={24} />
+                    </div>
+                    <div>
+                      <span class="font-Inter text-primaryColor text-xs font-bold tracking-widest">
+                        0{index + 1}
+                      </span>
+                      <h2 class="font-Inter text-primaryText text-2xl font-bold">
+                        {pickLocalized(prog, 'title', locale)}
+                      </h2>
+                    </div>
+                  </div>
+                  <p class="text-primaryColor/90 text-sm font-semibold">
+                    {pickLocalized(prog, 'subtitle', locale)}
+                  </p>
+                  <p class="text-secondaryText mt-4 text-base leading-relaxed">
+                    {pickLocalized(prog, 'description', locale)}
+                  </p>
+                  <div class="mt-6">
+                    <a
+                      href={getLocalePath(locale, '/voice')}
+                      class="outlined-button inline-flex px-5 py-2.5 text-xs font-semibold"
+                    >
+                      {t.programs.participateCta}
+                    </a>
+                  </div>
+                </div>
+
+                <div class="bg-bgDark1/70 border-mainBorderDarker rounded-2xl border p-6 lg:w-[46%]">
+                  <h3 class="text-primaryText mb-4 text-sm font-bold tracking-wider uppercase">
+                    {t.programs.detailsHeading}
+                  </h3>
+                  <ul class="space-y-3">
+                    {details.map((item) => (
+                      <li class="text-secondaryText flex items-start gap-3 text-sm leading-relaxed">
+                        <span class="bg-primaryColor mt-2 h-1.5 w-1.5 shrink-0 rounded-full" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <Footer locale={locale} />
+  <ScrollUpButton />
+</Layout>

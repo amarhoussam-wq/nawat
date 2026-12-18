@@ -1,0 +1,228 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-primaryColor: #ef3447;
+  --color-primaryHover: #d92639;
+  --color-secondaryColor: #ff6b7a;
+  --color-primaryText: #f5f5f5;
+  --color-heroText: #f5f5f5;
+  --color-secondaryText: #929aaa;
+  --color-bgDark1: #090d15;
+  --color-bgDark2: #111827;
+  --color-bgDark3: #171d29;
+  --color-bgDark3Hover: #1c2434;
+  --color-bgDark3HoverLight: #19202e;
+  --color-bgDarkTransparent: rgb(9 13 21 / 0.85);
+  --color-bgDarkTransparentDarker: rgb(5 7 12 / 0.78);
+  --color-bgDarkTransparentLighter: rgb(23 29 41 / 0.82);
+  --color-bgDark1Lighter: #0c121d;
+  --color-mainBorder: rgb(245 245 245 / 0.14);
+  --color-mainBorderDarker: rgb(245 245 245 / 0.07);
+  --color-mainBorderSubtler: rgb(245 245 245 / 0.1);
+  --color-mainBorderFaintest: rgb(245 245 245 / 0.05);
+  --color-mainBorderSubtle: rgb(146 154 170 / 0.25);
+  --color-quoteIconColor: #929aaa;
+
+  --font-Inter: 'Inter', system-ui, sans-serif;
+  --font-Arabic: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+
+  --breakpoint-xs: 530px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+.content-container {
+  @apply mx-auto w-11/12 px-4 md:w-4/5 lg:w-[64rem] xl:w-[72rem] 2xl:w-[78rem];
+}
+
+.block-title {
+  @apply text-primaryText text-3xl font-black tracking-tight md:text-4xl;
+}
+.block-big-title {
+  @apply text-primaryText text-4xl leading-[1.15] font-black tracking-tight xl:text-5xl;
+}
+.block-subtitle {
+  @apply text-primaryColor text-xs font-bold tracking-[0.2em] uppercase;
+}
+.content-title {
+  @apply text-primaryText text-lg font-bold tracking-normal;
+}
+.content-text-white {
+  @apply text-primaryText text-base leading-relaxed;
+}
+.content-text-gray {
+  @apply text-secondaryText text-base leading-relaxed;
+}
+
+.main-border-gray {
+  @apply border-mainBorder border border-solid;
+}
+.main-border-gray-darker {
+  @apply border-mainBorderDarker border border-solid;
+}
+
+/* Signature Buttons with Light-Sweep Sheen */
+.contained-button {
+  background: linear-gradient(135deg, #ef3447, #b91c1c);
+  box-shadow: 0 10px 30px -6px rgba(239, 52, 71, 0.45);
+  will-change: transform;
+  @apply text-primaryText relative flex cursor-pointer items-center justify-center overflow-hidden rounded-xl font-bold transition-[box-shadow,filter] duration-300 active:scale-95;
+}
+.contained-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.contained-button:hover::before {
+  left: 140%;
+}
+.contained-button:hover {
+  box-shadow: 0 16px 38px -6px rgba(239, 52, 71, 0.6);
+}
+
+.outlined-button {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  will-change: transform;
+  @apply text-primaryText relative cursor-pointer overflow-hidden rounded-xl text-sm font-semibold backdrop-blur-md transition-[border-color,background-color] duration-300 hover:border-[#ef3447]/55 hover:bg-white/[0.09];
+}
+
+/* Signature 3D Glass Cards with Specular Reflection */
+.card {
+  background: rgba(23, 29, 41, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transform-style: preserve-3d;
+  will-change: transform;
+  @apply relative overflow-hidden rounded-3xl backdrop-blur-md transition-[border-color,box-shadow] duration-300 hover:border-[#ef3447]/40;
+}
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.09),
+    rgba(239, 52, 71, 0.06) 35%,
+    transparent 65%
+  );
+  opacity: var(--glare-opacity, 0);
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.next-card-accent {
+  background: linear-gradient(145deg, rgba(239, 52, 71, 0.09), rgba(23, 29, 41, 0.78));
+  border: 1px solid rgba(239, 52, 71, 0.22);
+}
+
+/* DONNER.X / Labnexa Keyframes */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  33% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+  66% {
+    transform: translateY(-5px) rotate(-2deg);
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 52, 71, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(239, 52, 71, 0);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-pulse-glow {
+  animation: pulse-glow 2.5s ease-in-out infinite;
+}
+
+.gradient-text-animated {
+  background: linear-gradient(270deg, #ef3447, #ff6b7a, #f5f5f5, #ef3447);
+  background-size: 300% 300%;
+  animation: gradient-shift 6s ease infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.next-ambient-glow {
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(239, 52, 71, 0.14) 0%,
+    rgba(239, 52, 71, 0.04) 45%,
+    transparent 75%
+  );
+}
+
+.badge-primary {
+  @apply bg-primaryColor/15 text-secondaryColor border-primaryColor/30 rounded-full border px-3 py-1 text-xs font-semibold;
+}
+.badge-neutral {
+  @apply bg-bgDark2/90 text-secondaryText border-mainBorderDarker rounded-full border px-3 py-1 text-xs font-medium;
+}
+
+.form-input {
+  @apply border-mainBorderSubtler bg-bgDark1/70 text-primaryText hover:border-primaryColor/55 focus:border-primaryColor placeholder:text-secondaryText/55 w-full rounded-xl border px-4 py-3 text-sm transition duration-200 outline-none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

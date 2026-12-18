@@ -1,0 +1,330 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../Navbar.astro';
+import Footer from '../Footer.astro';
+import ProgramIcon from '../ProgramIcon.astro';
+import ScrollUpButton from '../ScrollUpButton.astro';
+import { getLocalePath, pickLocalized, translations } from '../../i18n/translations';
+import { getActivities, getInitiatives, getPrograms } from '../../lib/db';
+import type { Locale } from '../../lib/types';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'ar' } = Astro.props;
+const t = translations[locale];
+
+const [programs, initiatives, activities] = await Promise.all([
+  getPrograms(),
+  getInitiatives(),
+  getActivities(),
+]);
+
+const featuredInitiatives = initiatives.filter((i) => i.is_featured).slice(0, 3);
+const displayInitiatives =
+  featuredInitiatives.length > 0 ? featuredInitiatives : initiatives.slice(0, 3);
+const latestActivities = activities.slice(0, 3);
+
+const orbs = [
+  { size: 160, left: '6%', top: '12%', delay: '0s', dur: '6s', red: true },
+  { size: 220, left: '78%', top: '16%', delay: '0.8s', dur: '7s', red: false },
+  { size: 180, left: '18%', top: '58%', delay: '1.4s', dur: '6.5s', red: false },
+  { size: 260, left: '68%', top: '62%', delay: '2s', dur: '7.5s', red: true },
+];
+---
+
+<Layout title={`${t.brand} — ${t.location}`} description={t.hero.intro} locale={locale}>
+  <div
+    class="relative min-h-screen overflow-hidden"
+    style="background: radial-gradient(ellipse at 20% 25%, rgba(239,52,71,0.11) 0%, transparent 50%), radial-gradient(ellipse at 80% 70%, rgba(239,52,71,0.06) 0%, transparent 50%), linear-gradient(180deg, #090D15 0%, #0d1322 55%, #090D15 100%);"
+  >
+    <!-- Floating Ambient Orbs + Subtle 50px Grid -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {
+        orbs.map((orb) => (
+          <div
+            class="animate-float absolute rounded-full"
+            style={`width:${orb.size}px;height:${orb.size}px;left:${orb.left};top:${orb.top};animation-delay:${orb.delay};animation-duration:${orb.dur};background:${orb.red ? 'radial-gradient(circle, rgba(239,52,71,0.08), transparent 70%)' : 'radial-gradient(circle, rgba(245,245,245,0.03), transparent 70%)'};`}
+          />
+        ))
+      }
+      <div
+        class="absolute inset-0"
+        style="background-image: linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px); background-size: 50px 50px;"
+      >
+      </div>
+    </div>
+
+    <Navbar locale={locale} />
+
+    <!-- ══════════ HERO (DONNER.X / LABNEXA SIGNATURE) ══════════ -->
+    <section class="relative z-10 flex flex-col items-center px-5 pt-32 pb-16 text-center md:pt-40">
+      <div
+        class="animate-fade-in-up mb-6 inline-flex items-center gap-2.5 rounded-full px-5 py-2 text-xs font-bold text-[#F5F5F5]"
+        style="background: rgba(239,52,71,0.1); border: 1px solid rgba(239,52,71,0.28);"
+      >
+        <span class="h-2 w-2 animate-pulse rounded-full bg-[#EF3447]"></span>
+        <span>{t.hero.badge}</span>
+      </div>
+
+      <h1
+        class="animate-fade-in-up mx-auto mb-5 max-w-4xl text-4xl leading-[1.18] font-black tracking-tight text-[#F5F5F5] sm:text-6xl lg:text-7xl"
+        style="animation-delay: 0.08s;"
+      >
+        <span class="gradient-text-animated">{t.hero.mainSlogan}</span>
+      </h1>
+
+      <p
+        class="animate-fade-in-up mb-4 text-lg font-bold text-[#EF3447] sm:text-xl"
+        style="animation-delay: 0.16s;"
+      >
+        {t.hero.secondarySlogan}
+      </p>
+
+      <p
+        class="animate-fade-in-up mb-10 max-w-2xl text-base leading-relaxed text-[#929AAA] sm:text-lg"
+        style="animation-delay: 0.24s;"
+      >
+        {t.hero.intro}
+      </p>
+
+      <div
+        class="animate-fade-in-up mb-16 flex flex-wrap items-center justify-center gap-4"
+        style="animation-delay: 0.32s;"
+      >
+        <a
+          href={getLocalePath(locale, '/vision')}
+          class="contained-button animate-pulse-glow px-8 py-4 text-base"
+        >
+          {t.hero.ctaVision}
+        </a>
+        <a
+          href={getLocalePath(locale, '/voice')}
+          class="outlined-button px-8 py-4 text-base"
+        >
+          {t.hero.ctaVoice}
+        </a>
+      </div>
+
+      <!-- Dual Signature Portal Cards -->
+      <div class="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 text-start md:grid-cols-2">
+        <!-- Portal 1: Programs & Innovation -->
+        <div
+          class="portal-card fade-in group relative overflow-hidden rounded-3xl p-8 transition-[border-color,box-shadow] duration-300"
+          style="background: linear-gradient(145deg, rgba(239,52,71,0.13), rgba(23,29,41,0.75)); border: 1px solid rgba(239,52,71,0.28); box-shadow: 0 16px 44px rgba(239,52,71,0.1);"
+        >
+          <div
+            class="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full blur-3xl"
+            style="background: rgba(239,52,71,0.18);"
+          >
+          </div>
+          <div class="relative z-10">
+            <div
+              class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl text-white"
+              style="background: linear-gradient(135deg, #EF3447, #b91c1c); box-shadow: 0 8px 24px rgba(239,52,71,0.4);"
+            >
+              <ProgramIcon name="cpu" size={26} />
+            </div>
+            <h2 class="mb-2 text-2xl font-black text-[#F5F5F5]">{t.home.programsTitle}</h2>
+            <p class="mb-5 text-sm leading-relaxed text-[#929AAA]">{t.home.programsDesc}</p>
+            <div class="mb-6 flex flex-wrap gap-2">
+              {
+                ['NAWAT DIGITAL', 'NAWAT INNOVATION', 'NAWAT TALENT'].map((tag) => (
+                  <span
+                    class="rounded-full px-3 py-1 text-[11px] font-bold text-[#ff8a96]"
+                    style="background: rgba(239,52,71,0.14); border: 1px solid rgba(239,52,71,0.25);"
+                  >
+                    {tag}
+                  </span>
+                ))
+              }
+            </div>
+            <a
+              href={getLocalePath(locale, '/programs')}
+              class="contained-button w-full py-3 text-sm"
+            >
+              {t.home.explorePrograms}
+            </a>
+          </div>
+        </div>
+
+        <!-- Portal 2: Youth Voice & Community -->
+        <div
+          class="portal-card fade-in group relative overflow-hidden rounded-3xl p-8 transition-[border-color,box-shadow] duration-300"
+          style="background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(17,24,39,0.85)); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 16px 44px rgba(0,0,0,0.25);"
+        >
+          <div
+            class="pointer-events-none absolute -top-12 -left-12 h-48 w-48 rounded-full blur-3xl"
+            style="background: rgba(245,245,245,0.06);"
+          >
+          </div>
+          <div class="relative z-10">
+            <div
+              class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-[#171D29] text-[#EF3447]"
+              style="box-shadow: 0 8px 24px rgba(0,0,0,0.35);"
+            >
+              <ProgramIcon name="message" size={26} />
+            </div>
+            <h2 class="mb-2 text-2xl font-black text-[#F5F5F5]">{t.home.voiceTitle}</h2>
+            <p class="mb-5 text-sm leading-relaxed text-[#929AAA]">{t.home.voiceDesc}</p>
+            <div class="mb-6 flex flex-wrap gap-2">
+              {
+                ['NAWAT VOICE', 'NAWAT COMMUNITY', 'El Menia'].map((tag) => (
+                  <span
+                    class="rounded-full px-3 py-1 text-[11px] font-bold text-[#F5F5F5]/85"
+                    style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);"
+                  >
+                    {tag}
+                  </span>
+                ))
+              }
+            </div>
+            <a
+              href={getLocalePath(locale, '/voice')}
+              class="outlined-button flex w-full items-center justify-center py-3 text-sm"
+            >
+              {t.home.voiceCta}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 5 PROGRAM PILLARS ══════════ -->
+    <section class="relative z-10 py-16">
+      <div class="content-container">
+        <div class="fade-in mb-12 text-center">
+          <span class="block-subtitle">{t.home.programsSubtitle}</span>
+          <h2 class="block-title mt-3">{t.home.programsTitle}</h2>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            programs.map((prog, index) => (
+              <a
+                href={`${getLocalePath(locale, '/programs')}#${prog.slug}`}
+                class="fade-in card next-card-accent group flex flex-col p-7"
+                style={`transition-delay: ${index * 60}ms;`}
+              >
+                <div class="mb-5 flex items-center justify-between">
+                  <div
+                    class="flex h-12 w-12 items-center justify-center rounded-2xl text-white transition-transform duration-300 group-hover:scale-110"
+                    style="background: linear-gradient(135deg, #EF3447, #991b1b); box-shadow: 0 6px 20px rgba(239,52,71,0.3);"
+                  >
+                    <ProgramIcon name={prog.icon} size={22} />
+                  </div>
+                  <span class="font-Inter text-xs font-bold text-[#929AAA]/60">0{index + 1}</span>
+                </div>
+                <h3 class="font-Inter text-lg font-black tracking-wide text-[#F5F5F5]">
+                  {pickLocalized(prog, 'title', locale)}
+                </h3>
+                <p class="mt-1 text-xs font-bold text-[#EF3447]">
+                  {pickLocalized(prog, 'subtitle', locale)}
+                </p>
+                <p class="mt-3 text-sm leading-relaxed text-[#929AAA]">
+                  {pickLocalized(prog, 'description', locale)}
+                </p>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ FEATURED INITIATIVES & ACTIVITIES ══════════ -->
+    <section class="relative z-10 py-16 pb-24">
+      <div class="content-container">
+        <div class="fade-in mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <span class="block-subtitle">{t.home.initiativesSubtitle}</span>
+            <h2 class="block-title mt-2">{t.home.initiativesTitle}</h2>
+            <p class="mt-2 max-w-2xl text-sm text-[#929AAA]">{t.home.initiativesDesc}</p>
+          </div>
+          <a
+            href={getLocalePath(locale, '/initiatives')}
+            class="outlined-button shrink-0 px-5 py-2.5 text-xs"
+          >
+            {t.home.viewAllInitiatives}
+          </a>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-3">
+          {
+            displayInitiatives.map((item) => (
+              <article class="fade-in card flex flex-col justify-between p-7">
+                <div>
+                  <div class="mb-4 flex items-center justify-between gap-2">
+                    <span
+                      class:list={[
+                        item.status === 'completed'
+                          ? 'badge-primary'
+                          : item.status === 'in_progress'
+                            ? 'inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300'
+                            : 'badge-neutral',
+                      ]}
+                    >
+                      {item.status === 'in_progress' && (
+                        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
+                      )}
+                      {t.initiatives.statusLabels[item.status]}
+                    </span>
+                    {item.target_date && (
+                      <span class="font-Inter text-xs text-[#929AAA]">{item.target_date}</span>
+                    )}
+                  </div>
+                  <h3 class="text-lg font-bold text-[#F5F5F5]">
+                    {pickLocalized(item, 'title', locale)}
+                  </h3>
+                  <p class="mt-3 text-sm leading-relaxed text-[#929AAA]">
+                    {pickLocalized(item, 'summary', locale)}
+                  </p>
+                </div>
+                <div class="mt-6 flex items-center justify-between border-t border-white/[0.07] pt-4 text-xs">
+                  <span class="text-[#929AAA]">{item.location}</span>
+                  <span class="font-Inter font-bold text-[#EF3447] uppercase">
+                    {item.program_slug.replace('-', ' ')}
+                  </span>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+
+        {
+          latestActivities.length > 0 && (
+            <div class="mt-16">
+              <div class="fade-in mb-8">
+                <span class="block-subtitle">{t.home.activitiesSubtitle}</span>
+                <h2 class="block-title mt-2">{t.home.activitiesTitle}</h2>
+              </div>
+              <div class="grid gap-6 md:grid-cols-3">
+                {latestActivities.map((act) => (
+                  <article class="fade-in card p-7">
+                    <div class="mb-4 flex items-center justify-between">
+                      <span class:list={[act.status === 'completed' ? 'badge-neutral' : 'badge-primary']}>
+                        {act.status === 'completed'
+                          ? t.initiatives.completedBadge
+                          : t.initiatives.upcomingBadge}
+                      </span>
+                      <span class="font-Inter text-xs text-[#929AAA]">{act.event_date}</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#F5F5F5]">
+                      {pickLocalized(act, 'title', locale)}
+                    </h3>
+                    <p class="mt-3 text-sm leading-relaxed text-[#929AAA]">
+                      {pickLocalized(act, 'description', locale)}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <Footer locale={locale} />
+    <ScrollUpButton />
+  </div>
+</Layout>

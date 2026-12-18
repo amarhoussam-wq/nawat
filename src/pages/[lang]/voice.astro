@@ -1,0 +1,11 @@
+---
+import VoicePage from '../../components/pages/VoicePage.astro';
+import type { Locale } from '../../lib/types';
+
+const { lang } = Astro.params;
+if (lang !== 'fr' && lang !== 'en') {
+  return Astro.redirect('/404');
+}
+---
+
+<VoicePage locale={lang as Locale} />

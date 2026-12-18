@@ -1,0 +1,183 @@
+---
+import NawatLogo from './NawatLogo.astro';
+import { getLocalePath, translations } from '../i18n/translations';
+import { getSiteContactInfo } from '../lib/db';
+import type { Locale } from '../lib/types';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'ar' } = Astro.props;
+const t = translations[locale];
+const contactInfo = await getSiteContactInfo();
+
+const socialLinks = [
+  { label: 'Facebook', url: contactInfo.facebook_url },
+  { label: 'Instagram', url: contactInfo.instagram_url },
+  { label: 'LinkedIn', url: contactInfo.linkedin_url },
+  { label: 'X', url: contactInfo.x_url },
+].filter((s) => Boolean(s.url));
+---
+
+<footer class="bg-bgDark2 border-mainBorderDarker border-t" aria-label="Site footer">
+  <div class="content-container py-16">
+    <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
+      <div class="lg:col-span-1">
+        <a href={getLocalePath(locale, '/')} class="mb-4 inline-flex items-center gap-3">
+          <NawatLogo size={34} />
+          <span class="font-Inter text-primaryText text-lg font-bold tracking-[0.2em]">NAWAT</span>
+        </a>
+        <p class="text-secondaryText mt-3 text-sm leading-relaxed">
+          {t.footer.description}
+        </p>
+        <p class="text-primaryColor mt-4 text-xs font-semibold tracking-wider">
+          {t.tagline}
+        </p>
+      </div>
+
+      <div>
+        <h3 class="text-primaryText mb-4 text-sm font-bold tracking-wider uppercase">
+          {t.footer.platformCol}
+        </h3>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a
+              href={getLocalePath(locale, '/')}
+              class="text-secondaryText hover:text-primaryText transition-colors"
+            >
+              {t.nav.home}
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalePath(locale, '/vision')}
+              class="text-secondaryText hover:text-primaryText transition-colors"
+            >
+              {t.nav.vision}
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalePath(locale, '/initiatives')}
+              class="text-secondaryText hover:text-primaryText transition-colors"
+            >
+              {t.nav.initiatives}
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalePath(locale, '/about')}
+              class="text-secondaryText hover:text-primaryText transition-colors"
+            >
+              {t.nav.about}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-primaryText mb-4 text-sm font-bold tracking-wider uppercase">
+          {t.footer.programsCol}
+        </h3>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a
+              href={`${getLocalePath(locale, '/programs')}#next-digital`}
+              class="text-secondaryText hover:text-primaryText transition-colors"
+            >
+              NAWAT DIGITAL
+            </a>
+          </li>
+          <li>
+            <a
+              href={`${getLocalePath(locale, '/programs')}#next-innovation`}
+              class="text-secondaryText hover:text-primaryText transition-colors"
+            >
+              NAWAT INNOVATION
+            </a>
+          </li>
+          <li>
+            <a
+              href={`${getLocalePath(locale, '/programs')}#next-voice`}
+              class="text-secondaryText hover:text-primaryText transition-colors"
+            >
+              NAWAT VOICE
+            </a>
+          </li>
+          <li>
+            <a
+              href={`${getLocalePath(locale, '/programs')}#next-community`}
+              class="text-secondaryText hover:text-primaryText transition-colors"
+            >
+              NAWAT COMMUNITY
+            </a>
+          </li>
+          <li>
+            <a
+              href={`${getLocalePath(locale, '/programs')}#next-talent`}
+              class="text-secondaryText hover:text-primaryText transition-colors"
+            >
+              NAWAT TALENT
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-primaryText mb-4 text-sm font-bold tracking-wider uppercase">
+          {t.footer.connectCol}
+        </h3>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a
+              href={getLocalePath(locale, '/voice')}
+              class="text-secondaryText hover:text-primaryText transition-colors"
+            >
+              {t.nav.voice}
+            </a>
+          </li>
+          <li>
+            <a
+              href={getLocalePath(locale, '/contact')}
+              class="text-secondaryText hover:text-primaryText transition-colors"
+            >
+              {t.nav.contact}
+            </a>
+          </li>
+          <li>
+            <span class="text-secondaryText/80 text-xs">{contactInfo.email}</span>
+          </li>
+          {
+            socialLinks.length > 0 && (
+              <li class="flex flex-wrap gap-2 pt-2">
+                {socialLinks.map((s) => (
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="outlined-button px-3 py-1 text-xs"
+                  >
+                    {s.label}
+                  </a>
+                ))}
+              </li>
+            )
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="border-mainBorderDarker mt-12 flex flex-col items-center justify-between gap-4 border-t pt-8 text-xs sm:flex-row"
+    >
+      <p class="text-secondaryText">{t.footer.rights}</p>
+      <a
+        href="/admin/login"
+        class="text-secondaryText/70 hover:text-primaryText transition-colors"
+      >
+        {t.footer.adminLink}
+      </a>
+    </div>
+  </div>
+</footer>

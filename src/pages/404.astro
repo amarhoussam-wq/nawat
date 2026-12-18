@@ -1,0 +1,22 @@
+﻿---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout title="404 — NAWAT" locale="ar" noindex={true}>
+  <Navbar locale="ar" />
+  <section class="bg-bgDark1 flex min-h-[75vh] items-center justify-center pt-20">
+    <div class="content-container text-center">
+      <span class="font-Inter text-primaryColor text-sm font-bold tracking-widest">404</span>
+      <h1 class="block-big-title mt-3">الصفحة غير موجودة</h1>
+      <p class="content-text-gray mx-auto mt-4 max-w-md">
+        لم يتم العثور على الصفحة المطلوبة. يمكنك العودة إلى الصفحة الرئيسية لمنصة NAWAT.
+      </p>
+      <div class="mt-8 flex justify-center">
+        <a href="/" class="contained-button px-7 py-3 text-sm">العودة إلى الرئيسية</a>
+      </div>
+    </div>
+  </section>
+  <Footer locale="ar" />
+</Layout>

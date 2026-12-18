@@ -1,0 +1,634 @@
+﻿---
+import Layout from '../../layouts/Layout.astro';
+import NawatLogo from '../../components/NawatLogo.astro';
+import { getAdminSession } from '../../lib/auth';
+import {
+  getActivities,
+  getAdminStats,
+  getContactMessages,
+  getFounderProfile,
+  getInitiatives,
+  getPrograms,
+  getSiteContactInfo,
+  getSubmissions,
+} from '../../lib/db';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import { VALID_INITIATIVE_STATUSES, VALID_SUBMISSION_STATUSES } from '../../lib/validation';
+
+const session = getAdminSession(Astro.cookies);
+if (!session) {
+  return Astro.redirect('/admin/login');
+}
+
+const [stats, submissions, initiatives, programs, activities, messages, founder, contactInfo] =
+  await Promise.all([
+    getAdminStats(),
+    getSubmissions(),
+    getInitiatives(),
+    getPrograms(true),
+    getActivities(),
+    getContactMessages(),
+    getFounderProfile(),
+    getSiteContactInfo(),
+  ]);
+
+const usingSupabase = isSupabaseConfigured();
+const founderFields = [
+  { key: 'name', label: 'Founder Name' },
+  { key: 'bio', label: 'Short Bio' },
+  { key: 'education', label: 'Education' },
+  { key: 'professional_background', label: 'Professional Background' },
+  { key: 'digital_innovation', label: 'Digital Innovation Experience' },
+  { key: 'projects_achievements', label: 'Projects & Achievements' },
+  { key: 'community_activities', label: 'Community Activities' },
+  { key: 'youth_vision', label: 'Vision for Youth Development' },
+] as const;
+---
+
+<Layout title="Admin Dashboard — NAWAT" locale="en" noindex={true}>
+  <div class="bg-bgDark1 min-h-screen">
+    <!-- Top Admin Bar -->
+    <header class="bg-bgDark2 border-mainBorderDarker sticky top-0 z-30 border-b">
+      <div class="content-container flex h-16 items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <NawatLogo size={30} />
+          <div>
+            <span class="font-Inter text-primaryText text-sm font-bold tracking-wider">
+              NAWAT ADMIN
+            </span>
+            <span
+              class:list={[
+                'ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                usingSupabase
+                  ? 'bg-emerald-500/15 text-emerald-300'
+                  : 'bg-amber-500/15 text-amber-300',
+              ]}
+            >
+              {usingSupabase ? 'Supabase PostgreSQL' : 'Local Dev Store'}
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="text-secondaryText hidden text-xs sm:inline">{session.email}</span>
+          <a href="/" class="outlined-button px-3 py-1.5 text-xs">View Site</a>
+          <button type="button" id="logout-btn" class="contained-button px-3 py-1.5 text-xs">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-container py-10">
+      <!-- Real Database Statistics -->
+      <div class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="card p-5">
+          <p class="text-secondaryText text-xs">Youth Submissions</p>
+          <p class="text-primaryText mt-2 text-3xl font-bold">{stats.totalSubmissions}</p>
+          <p class="text-primaryColor mt-1 text-xs">{stats.newSubmissions} New</p>
+        </div>
+        <div class="card p-5">
+          <p class="text-secondaryText text-xs">Initiatives</p>
+          <p class="text-primaryText mt-2 text-3xl font-bold">{stats.totalInitiatives}</p>
+          <p class="text-secondaryText mt-1 text-xs">
+            {stats.proposedInitiatives} Proposed · {stats.inProgressInitiatives} Active ·{' '}
+            {stats.completedInitiatives} Done
+          </p>
+        </div>
+        <div class="card p-5">
+          <p class="text-secondaryText text-xs">Programs & Activities</p>
+          <p class="text-primaryText mt-2 text-3xl font-bold">
+            {stats.totalPrograms} / {stats.totalActivities}
+          </p>
+          <p class="text-secondaryText mt-1 text-xs">Programs / Activities</p>
+        </div>
+        <div class="card p-5">
+          <p class="text-secondaryText text-xs">Contact Messages</p>
+          <p class="text-primaryText mt-2 text-3xl font-bold">{stats.totalMessages}</p>
+          <p class="text-primaryColor mt-1 text-xs">{stats.unreadMessages} Unread</p>
+        </div>
+      </div>
+
+      <!-- Section Tabs -->
+      <div class="mb-8 flex flex-wrap gap-2" role="tablist">
+        <button type="button" class="admin-tab contained-button px-4 py-2 text-xs" data-tab="submissions">
+          Youth Submissions
+        </button>
+        <button type="button" class="admin-tab outlined-button px-4 py-2 text-xs" data-tab="initiatives">
+          Initiatives
+        </button>
+        <button type="button" class="admin-tab outlined-button px-4 py-2 text-xs" data-tab="programs">
+          Programs
+        </button>
+        <button type="button" class="admin-tab outlined-button px-4 py-2 text-xs" data-tab="activities">
+          Activities & Images
+        </button>
+        <button type="button" class="admin-tab outlined-button px-4 py-2 text-xs" data-tab="messages">
+          Contact Messages
+        </button>
+        <button type="button" class="admin-tab outlined-button px-4 py-2 text-xs" data-tab="content">
+          Founder & Site Content
+        </button>
+      </div>
+
+      <!-- TAB 1: YOUTH SUBMISSIONS -->
+      <section class="admin-panel space-y-4" data-panel="submissions">
+        <h2 class="text-primaryText text-xl font-bold">Youth Voice Submissions (Private)</h2>
+        {
+          submissions.length === 0 ? (
+            <div class="card p-8 text-center text-sm text-[#929AAA]">
+              No youth submissions yet.
+            </div>
+          ) : (
+            submissions.map((sub) => (
+              <div class="card p-6">
+                <div class="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+                  <div class="space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="badge-primary">{sub.category}</span>
+                      <span class="badge-neutral">{sub.status}</span>
+                      <span class="text-secondaryText text-xs">
+                        {new Date(sub.created_at).toLocaleString()}
+                      </span>
+                    </div>
+                    <h3 class="text-primaryText text-lg font-bold">{sub.title}</h3>
+                    <p class="text-secondaryText text-sm leading-relaxed">{sub.description}</p>
+                    <p class="text-secondaryText/80 text-xs">
+                      {sub.is_anonymous
+                        ? 'Submitted Anonymously'
+                        : `From: ${sub.submitter_name || 'N/A'} | ${sub.submitter_email || 'No email'} | ${sub.submitter_phone || 'No phone'}`}
+                    </p>
+                  </div>
+
+                  <div class="flex shrink-0 flex-col gap-2 md:w-64">
+                    <select
+                      class="sub-status-select form-input bg-bgDark1 py-2 text-xs"
+                      data-id={sub.id}
+                    >
+                      {VALID_SUBMISSION_STATUSES.map((st) => (
+                        <option value={st} selected={sub.status === st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      class="sub-notes-input form-input py-2 text-xs"
+                      data-id={sub.id}
+                      placeholder="Internal admin notes..."
+                      value={sub.admin_notes || ''}
+                    />
+                    <button
+                      type="button"
+                      class="save-sub-btn contained-button py-2 text-xs"
+                      data-id={sub.id}
+                    >
+                      Update Status
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          )
+        }
+      </section>
+
+      <!-- TAB 2: INITIATIVES -->
+      <section class="admin-panel hidden space-y-6" data-panel="initiatives">
+        <div class="card p-6">
+          <h2 class="text-primaryText mb-4 text-lg font-bold">Add New Initiative</h2>
+          <form id="create-initiative-form" class="grid gap-4 md:grid-cols-2">
+            <input
+              name="title_ar"
+              required
+              placeholder="Title (Arabic)"
+              class="form-input"
+            />
+            <input
+              name="title_fr"
+              placeholder="Title (French)"
+              class="form-input"
+            />
+            <input
+              name="title_en"
+              placeholder="Title (English)"
+              class="form-input"
+            />
+            <select name="status" class="form-input bg-bgDark1">
+              {VALID_INITIATIVE_STATUSES.map((st) => <option value={st}>{st}</option>)}
+            </select>
+            <select name="program_slug" class="form-input bg-bgDark1">
+              {programs.map((p) => <option value={p.slug}>{p.title_en}</option>)}
+            </select>
+            <input
+              name="target_date"
+              placeholder="Target Date (e.g. 2027)"
+              class="form-input"
+            />
+            <input
+              name="image_url"
+              placeholder="Optional Image URL (https://...)"
+              class="form-input md:col-span-2"
+            />
+            <textarea
+              name="summary_ar"
+              required
+              rows="2"
+              placeholder="Summary (Arabic)"
+              class="form-input md:col-span-2"></textarea>
+            <textarea
+              name="summary_fr"
+              rows="2"
+              placeholder="Summary (French)"
+              class="form-input"></textarea>
+            <textarea
+              name="summary_en"
+              rows="2"
+              placeholder="Summary (English)"
+              class="form-input"></textarea>
+            <label class="flex items-center gap-2 text-xs text-[#F5F5F5]">
+              <input type="checkbox" name="is_featured" class="accent-primaryColor h-4 w-4" />
+              Featured on Homepage
+            </label>
+            <button type="submit" class="contained-button py-2.5 text-xs md:col-span-2">
+              Create Initiative
+            </button>
+          </form>
+        </div>
+
+        <div class="space-y-3">
+          {
+            initiatives.map((init) => (
+              <div class="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+                <div>
+                  <span class="badge-neutral mr-2">{init.status}</span>
+                  <span class="text-primaryText font-bold">{init.title_ar}</span>
+                  <p class="text-secondaryText mt-1 text-xs">{init.summary_ar}</p>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                  <select
+                    class="init-status-select form-input bg-bgDark1 py-1.5 text-xs"
+                    data-id={init.id}
+                  >
+                    {VALID_INITIATIVE_STATUSES.map((st) => (
+                      <option value={st} selected={init.status === st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    class="delete-init-btn outlined-button border-primaryColor/40 text-primaryColor px-3 py-1.5 text-xs"
+                    data-id={init.id}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- TAB 3: PROGRAMS -->
+      <section class="admin-panel hidden space-y-4" data-panel="programs">
+        <h2 class="text-primaryText text-xl font-bold">Manage Program Areas</h2>
+        {
+          programs.map((prog) => (
+            <div class="card p-6">
+              <div class="mb-3 flex items-center justify-between">
+                <h3 class="font-Inter text-primaryText text-lg font-bold">{prog.title_en}</h3>
+                <label class="flex items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    class="prog-active-toggle accent-primaryColor h-4 w-4"
+                    data-id={prog.id}
+                    checked={prog.is_active}
+                  />
+                  Active
+                </label>
+              </div>
+              <div class="grid gap-3">
+                <input
+                  type="text"
+                  class="prog-sub-input form-input text-xs"
+                  data-id={prog.id}
+                  value={prog.subtitle_ar}
+                />
+                <textarea
+                  rows="2"
+                  class="prog-desc-input form-input text-xs"
+                  data-id={prog.id}>{prog.description_ar}</textarea>
+                <button
+                  type="button"
+                  class="save-prog-btn contained-button w-fit px-5 py-2 text-xs"
+                  data-id={prog.id}
+                >
+                  Save Program
+                </button>
+              </div>
+            </div>
+          ))
+        }
+      </section>
+
+      <!-- TAB 4: ACTIVITIES -->
+      <section class="admin-panel hidden space-y-6" data-panel="activities">
+        <div class="card p-6">
+          <h2 class="text-primaryText mb-4 text-lg font-bold">Add Activity / Event</h2>
+          <form id="create-activity-form" class="grid gap-4 md:grid-cols-2">
+            <input name="title_ar" required placeholder="Title (Arabic)" class="form-input" />
+            <input name="title_fr" placeholder="Title (French)" class="form-input" />
+            <input name="title_en" placeholder="Title (English)" class="form-input" />
+            <input name="event_date" placeholder="Date (e.g. 2026-12)" class="form-input" />
+            <select name="status" class="form-input bg-bgDark1">
+              <option value="upcoming">Upcoming</option>
+              <option value="completed">Completed</option>
+            </select>
+            <input name="image_url" placeholder="Image URL (optional)" class="form-input" />
+            <textarea
+              name="description_ar"
+              required
+              rows="2"
+              placeholder="Description (Arabic)"
+              class="form-input md:col-span-2"></textarea>
+            <button type="submit" class="contained-button py-2.5 text-xs md:col-span-2">
+              Add Activity
+            </button>
+          </form>
+        </div>
+
+        <div class="space-y-3">
+          {
+            activities.map((act) => (
+              <div class="card flex items-center justify-between gap-4 p-5">
+                <div>
+                  <span class="badge-primary mr-2">{act.status}</span>
+                  <span class="text-primaryText font-bold">{act.title_ar}</span>
+                  <p class="text-secondaryText mt-1 text-xs">{act.event_date} · {act.location}</p>
+                </div>
+                <button
+                  type="button"
+                  class="delete-act-btn outlined-button border-primaryColor/40 text-primaryColor px-3 py-1.5 text-xs"
+                  data-id={act.id}
+                >
+                  Delete
+                </button>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- TAB 5: CONTACT MESSAGES -->
+      <section class="admin-panel hidden space-y-4" data-panel="messages">
+        <h2 class="text-primaryText text-xl font-bold">Contact Messages</h2>
+        {
+          messages.length === 0 ? (
+            <div class="card p-8 text-center text-sm text-[#929AAA]">No messages yet.</div>
+          ) : (
+            messages.map((msg) => (
+              <div class="card p-6">
+                <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                  <div>
+                    <div class="mb-2 flex items-center gap-2">
+                      <span class="badge-primary">{msg.status}</span>
+                      <span class="text-secondaryText text-xs">
+                        {msg.name} ({msg.email})
+                      </span>
+                    </div>
+                    <h3 class="text-primaryText font-bold">{msg.subject}</h3>
+                    <p class="text-secondaryText mt-2 text-sm">{msg.message}</p>
+                  </div>
+                  <select
+                    class="msg-status-select form-input bg-bgDark1 w-40 py-1.5 text-xs"
+                    data-id={msg.id}
+                  >
+                    {(['unread', 'read', 'replied', 'archived'] as const).map((st) => (
+                      <option value={st} selected={msg.status === st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ))
+          )
+        }
+      </section>
+
+      <!-- TAB 6: FOUNDER & SITE CONTENT -->
+      <section class="admin-panel hidden space-y-6" data-panel="content">
+        <div class="card p-6">
+          <h2 class="text-primaryText mb-4 text-lg font-bold">Official Contact & Social Links</h2>
+          <form id="contact-info-form" class="grid gap-4 md:grid-cols-2">
+            <input name="email" value={contactInfo.email} placeholder="Official Email" class="form-input" />
+            <input name="facebook_url" value={contactInfo.facebook_url} placeholder="Facebook URL" class="form-input" />
+            <input name="instagram_url" value={contactInfo.instagram_url} placeholder="Instagram URL" class="form-input" />
+            <input name="linkedin_url" value={contactInfo.linkedin_url} placeholder="LinkedIn URL" class="form-input" />
+            <input name="x_url" value={contactInfo.x_url} placeholder="X (Twitter) URL" class="form-input" />
+            <button type="submit" class="contained-button py-2.5 text-xs md:col-span-2">
+              Save Contact Info
+            </button>
+          </form>
+        </div>
+
+        <div class="space-y-4">
+          <h2 class="text-primaryText text-lg font-bold">Founder Profile (About Page)</h2>
+          {
+            founderFields.map((f) => (
+              <div class="card p-5">
+                <h3 class="text-primaryColor mb-3 text-xs font-bold uppercase">{f.label}</h3>
+                <div class="grid gap-3 md:grid-cols-3">
+                  <textarea
+                    rows="2"
+                    class="founder-ar form-input text-xs"
+                    data-field={f.key}
+                    placeholder="Arabic">{founder[f.key].ar}</textarea>
+                  <textarea
+                    rows="2"
+                    class="founder-fr form-input text-xs"
+                    data-field={f.key}
+                    placeholder="French">{founder[f.key].fr}</textarea>
+                  <textarea
+                    rows="2"
+                    class="founder-en form-input text-xs"
+                    data-field={f.key}
+                    placeholder="English">{founder[f.key].en}</textarea>
+                </div>
+                <button
+                  type="button"
+                  class="save-founder-btn contained-button mt-3 px-4 py-1.5 text-xs"
+                  data-field={f.key}
+                >
+                  Save {f.label}
+                </button>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script is:inline>
+    document.addEventListener('astro:page-load', () => {
+      // Tab switching
+      const tabs = document.querySelectorAll('.admin-tab');
+      const panels = document.querySelectorAll('.admin-panel');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tab;
+          tabs.forEach((t) => {
+            t.classList.remove('contained-button');
+            t.classList.add('outlined-button');
+          });
+          tab.classList.remove('outlined-button');
+          tab.classList.add('contained-button');
+          panels.forEach((p) => {
+            p.classList.toggle('hidden', p.dataset.panel !== target);
+          });
+        });
+      });
+
+      // Logout
+      document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        await fetch('/api/admin/logout', { method: 'POST' });
+        window.location.href = '/admin/login';
+      });
+
+      // Submission status update
+      document.querySelectorAll('.save-sub-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          const status = document.querySelector(`.sub-status-select[data-id="${id}"]`)?.value;
+          const admin_notes = document.querySelector(`.sub-notes-input[data-id="${id}"]`)?.value;
+          const res = await fetch('/api/admin/submissions', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, status, admin_notes }),
+          });
+          if (res.ok) window.location.reload();
+        });
+      });
+
+      // Create initiative
+      document.getElementById('create-initiative-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = Object.fromEntries(fd.entries());
+        payload.is_featured = Boolean(fd.get('is_featured'));
+        const res = await fetch('/api/admin/initiatives', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) window.location.reload();
+      });
+
+      // Update initiative status
+      document.querySelectorAll('.init-status-select').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const res = await fetch('/api/admin/initiatives', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: sel.dataset.id, status: sel.value }),
+          });
+          if (res.ok) window.location.reload();
+        });
+      });
+
+      // Delete initiative
+      document.querySelectorAll('.delete-init-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const res = await fetch('/api/admin/initiatives', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: btn.dataset.id }),
+          });
+          if (res.ok) window.location.reload();
+        });
+      });
+
+      // Save program
+      document.querySelectorAll('.save-prog-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          const subtitle_ar = document.querySelector(`.prog-sub-input[data-id="${id}"]`)?.value;
+          const description_ar = document.querySelector(`.prog-desc-input[data-id="${id}"]`)?.value;
+          const is_active = document.querySelector(`.prog-active-toggle[data-id="${id}"]`)?.checked;
+          const res = await fetch('/api/admin/programs', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, subtitle_ar, description_ar, is_active }),
+          });
+          if (res.ok) window.location.reload();
+        });
+      });
+
+      // Create activity
+      document.getElementById('create-activity-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const res = await fetch('/api/admin/activities', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(fd.entries())),
+        });
+        if (res.ok) window.location.reload();
+      });
+
+      // Delete activity
+      document.querySelectorAll('.delete-act-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const res = await fetch('/api/admin/activities', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: btn.dataset.id }),
+          });
+          if (res.ok) window.location.reload();
+        });
+      });
+
+      // Message status
+      document.querySelectorAll('.msg-status-select').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const res = await fetch('/api/admin/messages', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: sel.dataset.id, status: sel.value }),
+          });
+          if (res.ok) window.location.reload();
+        });
+      });
+
+      // Contact info
+      document.getElementById('contact-info-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const res = await fetch('/api/admin/content', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'contact_info', ...Object.fromEntries(fd.entries()) }),
+        });
+        if (res.ok) window.location.reload();
+      });
+
+      // Founder profile
+      document.querySelectorAll('.save-founder-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const field = btn.dataset.field;
+          const ar = document.querySelector(`.founder-ar[data-field="${field}"]`)?.value;
+          const fr = document.querySelector(`.founder-fr[data-field="${field}"]`)?.value;
+          const en = document.querySelector(`.founder-en[data-field="${field}"]`)?.value;
+          const res = await fetch('/api/admin/content', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'founder', field, ar, fr, en }),
+          });
+          if (res.ok) window.location.reload();
+        });
+      });
+    });
+  </script>
+</Layout>

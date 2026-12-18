@@ -1,0 +1,241 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../Navbar.astro';
+import Footer from '../Footer.astro';
+import ScrollUpButton from '../ScrollUpButton.astro';
+import { translations } from '../../i18n/translations';
+import { getSiteContactInfo } from '../../lib/db';
+import type { Locale } from '../../lib/types';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'ar' } = Astro.props;
+const t = translations[locale];
+const info = await getSiteContactInfo();
+
+const locationText =
+  locale === 'ar'
+    ? info.location_ar
+    : locale === 'fr'
+      ? info.location_fr
+      : info.location_en;
+
+const socialLinks = [
+  { label: 'Facebook', url: info.facebook_url },
+  { label: 'Instagram', url: info.instagram_url },
+  { label: 'LinkedIn', url: info.linkedin_url },
+  { label: 'X', url: info.x_url },
+].filter((s) => Boolean(s.url));
+---
+
+<Layout
+  title={`${t.nav.contact} — ${t.brand}`}
+  description={t.contact.intro}
+  locale={locale}
+>
+  <Navbar locale={locale} />
+
+  <section class="bg-bgDark1 relative overflow-hidden pt-32 pb-24 md:pt-44">
+    <div class="next-ambient-glow pointer-events-none absolute inset-0"></div>
+    <div class="content-container relative z-10">
+      <div class="grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <span class="block-subtitle">{t.contact.subtitle}</span>
+          <h1 class="block-big-title mt-4">{t.contact.title}</h1>
+          <p class="content-text-gray mt-5 leading-relaxed">{t.contact.intro}</p>
+
+          <div class="mt-8 space-y-4">
+            <div class="card p-5">
+              <h2 class="text-primaryColor text-xs font-bold tracking-wider uppercase">
+                {t.contact.emailLabel}
+              </h2>
+              <p class="font-Inter text-primaryText mt-1.5 text-sm font-medium">{info.email}</p>
+            </div>
+
+            <div class="card p-5">
+              <h2 class="text-primaryColor text-xs font-bold tracking-wider uppercase">
+                {t.contact.locationLabel}
+              </h2>
+              <p class="text-primaryText mt-1.5 text-sm font-medium">{locationText}</p>
+            </div>
+
+            <div class="card p-5">
+              <h2 class="text-primaryColor text-xs font-bold tracking-wider uppercase">
+                {t.contact.socialLabel}
+              </h2>
+              {
+                socialLinks.length > 0 ? (
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    {socialLinks.map((s) => (
+                      <a
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="outlined-button px-4 py-1.5 text-xs"
+                      >
+                        {s.label}
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <p class="text-secondaryText mt-2 text-xs">{t.contact.socialPending}</p>
+                )
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="card p-7 sm:p-10">
+            <form id="contact-form" class="space-y-5">
+              <div>
+                <label for="contact-name" class="text-primaryText mb-2 block text-sm font-medium">
+                  {t.contact.form.name}
+                </label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="100"
+                  class="form-input"
+                />
+              </div>
+
+              <div>
+                <label for="contact-email" class="text-primaryText mb-2 block text-sm font-medium">
+                  {t.contact.form.email}
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  required
+                  maxlength="160"
+                  class="form-input"
+                />
+              </div>
+
+              <div>
+                <label for="contact-subject" class="text-primaryText mb-2 block text-sm font-medium">
+                  {t.contact.form.subject}
+                </label>
+                <input
+                  id="contact-subject"
+                  name="subject"
+                  type="text"
+                  required
+                  minlength="3"
+                  maxlength="160"
+                  class="form-input"
+                />
+              </div>
+
+              <div>
+                <label for="contact-message" class="text-primaryText mb-2 block text-sm font-medium">
+                  {t.contact.form.message}
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows="5"
+                  required
+                  minlength="10"
+                  maxlength="3000"
+                  class="form-input resize-y"></textarea>
+              </div>
+
+              <p id="contact-error" class="text-primaryColor hidden text-sm" role="alert"></p>
+
+              <button
+                type="submit"
+                id="contact-submit-btn"
+                class="contained-button w-full py-3.5 text-sm shadow-[0_0_24px_rgba(239,52,71,0.22)]"
+              >
+                {t.contact.form.submit}
+              </button>
+            </form>
+
+            <div id="contact-success" class="hidden py-12 text-center" aria-live="polite">
+              <div
+                class="bg-primaryColor/15 border-primaryColor/30 text-primaryColor mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border"
+              >
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M20 6L9 17L4 12" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <h2 class="text-primaryText text-2xl font-bold">{t.contact.form.successTitle}</h2>
+              <p class="text-secondaryText mx-auto mt-3 max-w-md text-sm leading-relaxed">
+                {t.contact.form.successDesc}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer locale={locale} />
+  <ScrollUpButton />
+
+  <script
+    is:inline
+    define:vars={{
+      sendingText: t.contact.form.sending,
+      submitText: t.contact.form.submit,
+    }}
+  >
+    document.addEventListener('astro:page-load', () => {
+      const form = document.getElementById('contact-form');
+      const errorBox = document.getElementById('contact-error');
+      const successBox = document.getElementById('contact-success');
+      const submitBtn = document.getElementById('contact-submit-btn');
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (errorBox) {
+          errorBox.classList.add('hidden');
+          errorBox.textContent = '';
+        }
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = sendingText;
+        }
+
+        const fd = new FormData(form);
+        const payload = {
+          name: fd.get('name'),
+          email: fd.get('email'),
+          subject: fd.get('subject'),
+          message: fd.get('message'),
+        };
+
+        try {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || 'Failed to send message.');
+          }
+          form.classList.add('hidden');
+          successBox?.classList.remove('hidden');
+        } catch (err) {
+          if (errorBox) {
+            errorBox.textContent = err instanceof Error ? err.message : 'Error sending message.';
+            errorBox.classList.remove('hidden');
+          }
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = submitText;
+          }
+        }
+      });
+    });
+  </script>
+</Layout>

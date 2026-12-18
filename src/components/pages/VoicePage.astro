@@ -1,0 +1,245 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../Navbar.astro';
+import Footer from '../Footer.astro';
+import ScrollUpButton from '../ScrollUpButton.astro';
+import { translations } from '../../i18n/translations';
+import type { Locale, SubmissionCategory } from '../../lib/types';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'ar' } = Astro.props;
+const t = translations[locale];
+const categories = Object.entries(t.voice.categories) as [SubmissionCategory, string][];
+---
+
+<Layout
+  title={`${t.nav.voice} — ${t.brand}`}
+  description={t.voice.intro}
+  locale={locale}
+>
+  <Navbar locale={locale} />
+
+  <section class="bg-bgDark1 relative overflow-hidden pt-32 pb-24 md:pt-44">
+    <div class="next-ambient-glow pointer-events-none absolute inset-0"></div>
+    <div class="content-container relative z-10">
+      <div class="grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <span class="block-subtitle">{t.voice.subtitle}</span>
+          <h1 class="block-big-title mt-4">{t.voice.title}</h1>
+          <p class="content-text-gray mt-5 leading-relaxed">{t.voice.intro}</p>
+
+          <div class="card next-card-accent mt-8 p-6">
+            <h2 class="text-primaryText text-sm font-bold">{t.voice.privacyTitle}</h2>
+            <p class="text-secondaryText mt-2 text-xs leading-relaxed">
+              {t.voice.privacyDesc}
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="card p-7 sm:p-10" id="voice-wrapper">
+            <form id="voice-form" class="space-y-6">
+              <div>
+                <label for="voice-category" class="text-primaryText mb-2 block text-sm font-medium">
+                  {t.voice.form.categoryLabel}
+                </label>
+                <select id="voice-category" name="category" required class="form-input bg-bgDark1">
+                  {
+                    categories.map(([key, label]) => (
+                      <option value={key}>{label}</option>
+                    ))
+                  }
+                </select>
+              </div>
+
+              <div>
+                <label for="voice-title" class="text-primaryText mb-2 block text-sm font-medium">
+                  {t.voice.form.titleLabel}
+                </label>
+                <input
+                  id="voice-title"
+                  name="title"
+                  type="text"
+                  required
+                  minlength="4"
+                  maxlength="140"
+                  placeholder={t.voice.form.titlePlaceholder}
+                  class="form-input"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="voice-description"
+                  class="text-primaryText mb-2 block text-sm font-medium"
+                >
+                  {t.voice.form.descriptionLabel}
+                </label>
+                <textarea
+                  id="voice-description"
+                  name="description"
+                  rows="5"
+                  required
+                  minlength="15"
+                  maxlength="3000"
+                  placeholder={t.voice.form.descriptionPlaceholder}
+                  class="form-input resize-y"></textarea>
+              </div>
+
+              <div class="border-mainBorderDarker rounded-xl border p-4">
+                <label class="flex cursor-pointer items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    id="voice-anonymous"
+                    name="is_anonymous"
+                    class="accent-primaryColor h-4 w-4 rounded"
+                  />
+                  <span class="text-primaryText">{t.voice.form.anonymousLabel}</span>
+                </label>
+
+                <div id="voice-identity-fields" class="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="voice-name" class="text-secondaryText mb-1.5 block text-xs">
+                      {t.voice.form.nameLabel}
+                    </label>
+                    <input
+                      id="voice-name"
+                      name="submitter_name"
+                      type="text"
+                      maxlength="100"
+                      class="form-input"
+                    />
+                  </div>
+                  <div>
+                    <label for="voice-email" class="text-secondaryText mb-1.5 block text-xs">
+                      {t.voice.form.emailLabel}
+                    </label>
+                    <input
+                      id="voice-email"
+                      name="submitter_email"
+                      type="email"
+                      maxlength="160"
+                      class="form-input"
+                    />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="voice-phone" class="text-secondaryText mb-1.5 block text-xs">
+                      {t.voice.form.phoneLabel}
+                    </label>
+                    <input
+                      id="voice-phone"
+                      name="submitter_phone"
+                      type="tel"
+                      maxlength="30"
+                      class="form-input"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <p id="voice-error" class="text-primaryColor hidden text-sm" role="alert"></p>
+
+              <button
+                type="submit"
+                id="voice-submit-btn"
+                class="contained-button w-full py-3.5 text-sm shadow-[0_0_24px_rgba(239,52,71,0.22)]"
+              >
+                {t.voice.form.submitBtn}
+              </button>
+            </form>
+
+            <div id="voice-success" class="hidden py-12 text-center" aria-live="polite">
+              <div
+                class="bg-primaryColor/15 border-primaryColor/30 text-primaryColor mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border"
+              >
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M20 6L9 17L4 12" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <h2 class="text-primaryText text-2xl font-bold">{t.voice.form.successTitle}</h2>
+              <p class="text-secondaryText mx-auto mt-3 max-w-md text-sm leading-relaxed">
+                {t.voice.form.successDesc}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer locale={locale} />
+  <ScrollUpButton />
+
+  <script
+    is:inline
+    define:vars={{
+      submittingText: t.voice.form.submitting,
+      submitText: t.voice.form.submitBtn,
+      genericError: t.voice.form.errorGeneric,
+    }}
+  >
+    document.addEventListener('astro:page-load', () => {
+      const form = document.getElementById('voice-form');
+      const anonCheckbox = document.getElementById('voice-anonymous');
+      const identityFields = document.getElementById('voice-identity-fields');
+      const errorBox = document.getElementById('voice-error');
+      const successBox = document.getElementById('voice-success');
+      const submitBtn = document.getElementById('voice-submit-btn');
+
+      anonCheckbox?.addEventListener('change', () => {
+        if (identityFields) {
+          identityFields.classList.toggle('hidden', anonCheckbox.checked);
+        }
+      });
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (errorBox) {
+          errorBox.classList.add('hidden');
+          errorBox.textContent = '';
+        }
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = submittingText;
+        }
+
+        const fd = new FormData(form);
+        const payload = {
+          category: fd.get('category'),
+          title: fd.get('title'),
+          description: fd.get('description'),
+          is_anonymous: Boolean(anonCheckbox?.checked),
+          submitter_name: anonCheckbox?.checked ? '' : fd.get('submitter_name'),
+          submitter_email: anonCheckbox?.checked ? '' : fd.get('submitter_email'),
+          submitter_phone: anonCheckbox?.checked ? '' : fd.get('submitter_phone'),
+        };
+
+        try {
+          const res = await fetch('/api/submissions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || genericError);
+          }
+          form.classList.add('hidden');
+          successBox?.classList.remove('hidden');
+        } catch (err) {
+          if (errorBox) {
+            errorBox.textContent = err instanceof Error ? err.message : genericError;
+            errorBox.classList.remove('hidden');
+          }
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = submitText;
+          }
+        }
+      });
+    });
+  </script>
+</Layout>

@@ -1,0 +1,11 @@
+---
+import InitiativesPage from '../../components/pages/InitiativesPage.astro';
+import type { Locale } from '../../lib/types';
+
+const { lang } = Astro.params;
+if (lang !== 'fr' && lang !== 'en') {
+  return Astro.redirect('/404');
+}
+---
+
+<InitiativesPage locale={lang as Locale} />

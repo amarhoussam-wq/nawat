@@ -1,0 +1,261 @@
+---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '@fontsource/ibm-plex-sans-arabic/600.css';
+import '@fontsource/ibm-plex-sans-arabic/700.css';
+import { ClientRouter } from 'astro:transitions';
+import '../styles/Theme.css';
+import type { Locale } from '../lib/types';
+import { getDirection } from '../i18n/translations';
+
+interface Props {
+  title: string;
+  description?: string;
+  locale?: Locale;
+  ogType?: 'website' | 'article';
+  articleMeta?: {
+    publishedTime: string;
+    author: string;
+    tags: string[];
+  };
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'NAWAT — منصة رقمية شبابية في المنيعة، الجزائر. المستقبل لا ينتظر أحداً، نحن نصنعه معاً.',
+  locale = 'ar',
+  ogType = 'website',
+  noindex = false,
+} = Astro.props;
+
+const dir = getDirection(locale);
+const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://nawat-elmenia.dz').replace(/\/$/, '');
+const ogImage = `${siteUrl}/og-image.png`;
+const ogLocale = locale === 'ar' ? 'ar_DZ' : locale === 'fr' ? 'fr_FR' : 'en_US';
+---
+
+<!doctype html>
+<html lang={locale} dir={dir} class="bg-bgDark1">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={`${siteUrl}${Astro.url.pathname}`} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#090D15" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <title>{title}</title>
+    <ClientRouter />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${siteUrl}${Astro.url.pathname}`} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content="NAWAT" />
+    <meta property="og:locale" content={ogLocale} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+  </head>
+  <body
+    class:list={[
+      'bg-bgDark1 text-primaryText relative min-h-screen overflow-x-hidden antialiased selection:bg-primaryColor/30 selection:text-white',
+      locale === 'ar' ? 'font-Arabic' : 'font-Inter',
+    ]}
+  >
+    <!-- Live Smooth Cursor Aura -->
+    <div
+      id="cursor-aura"
+      class="pointer-events-none fixed top-0 left-0 z-30 hidden h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-opacity duration-500 lg:block"
+      style="background: radial-gradient(circle, rgba(239, 52, 71, 0.085) 0%, rgba(239, 52, 71, 0.025) 38%, transparent 70%);"
+      aria-hidden="true"
+    >
+    </div>
+
+    <!-- Subtle Top Scroll Progress Hairline -->
+    <div
+      id="scroll-progress"
+      class="bg-primaryColor/85 pointer-events-none fixed top-0 left-0 z-50 h-[2px] w-0"
+      aria-hidden="true"
+    >
+    </div>
+
+    <main aria-label="Main content">
+      <slot />
+    </main>
+
+    <style is:global>
+      html {
+        background-color: #090d15;
+        overflow-x: hidden;
+        scroll-behavior: smooth;
+      }
+
+      .fade-in {
+        opacity: 0;
+        transform: translate3d(0, 28px, 0) scale(0.975);
+        filter: blur(4px);
+        transition:
+          opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+          filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .fade-in.is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .fade-in {
+          opacity: 1;
+          transform: none;
+          filter: none;
+          transition: none;
+        }
+      }
+    </style>
+
+    <script is:inline data-astro-rerun>
+      (function () {
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // 1. Scroll progress hairline
+        const progressBar = document.getElementById('scroll-progress');
+        const updateProgress = () => {
+          if (!progressBar) return;
+          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = maxScroll > 0 ? Math.min(100, (window.scrollY / maxScroll) * 100) : 0;
+          progressBar.style.width = pct + '%';
+        };
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        updateProgress();
+
+        // 2. Scroll reveal observer
+        const elements = document.querySelectorAll('.fade-in:not(.is-visible)');
+        if (prefersReduced || !('IntersectionObserver' in window)) {
+          elements.forEach((el) => el.classList.add('is-visible'));
+        } else {
+          const obs = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  obs.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08 }
+          );
+          elements.forEach((el) => obs.observe(el));
+        }
+
+        if (prefersReduced) return;
+
+        // 3. Smooth Lerp Cursor Aura (60fps)
+        const aura = document.getElementById('cursor-aura');
+        if (aura && window.matchMedia('(pointer: fine)').matches) {
+          let targetX = window.innerWidth / 2;
+          let targetY = window.innerHeight / 2;
+          let curX = targetX;
+          let curY = targetY;
+          let auraVisible = false;
+
+          document.addEventListener(
+            'mousemove',
+            (e) => {
+              targetX = e.clientX;
+              targetY = e.clientY;
+              if (!auraVisible) {
+                aura.style.opacity = '1';
+                auraVisible = true;
+              }
+            },
+            { passive: true }
+          );
+
+          const tickAura = () => {
+            curX += (targetX - curX) * 0.1;
+            curY += (targetY - curY) * 0.1;
+            aura.style.transform = `translate3d(${curX}px, ${curY}px, 0) translate(-50%, -50%)`;
+            requestAnimationFrame(tickAura);
+          };
+          requestAnimationFrame(tickAura);
+        }
+
+        // 4. Realistic 3D Perspective Tilt + Specular Glare on Cards
+        if (window.matchMedia('(pointer: fine)').matches) {
+          document.querySelectorAll('.card, .portal-card').forEach((card) => {
+            let rafId = 0;
+            let rx = 0;
+            let ry = 0;
+            let tx = 0;
+            let ty = 0;
+            let hovering = false;
+
+            const animateTilt = () => {
+              rx += (tx - rx) * 0.14;
+              ry += (ty - ry) * 0.14;
+              const lift = hovering ? -4 : 0;
+              card.style.transform = `perspective(1000px) translate3d(0, ${lift}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+              if (hovering || Math.abs(rx) > 0.02 || Math.abs(ry) > 0.02) {
+                rafId = requestAnimationFrame(animateTilt);
+              } else {
+                card.style.transform = '';
+                rafId = 0;
+              }
+            };
+
+            card.addEventListener('mousemove', (e) => {
+              const rect = card.getBoundingClientRect();
+              const px = (e.clientX - rect.left) / rect.width;
+              const py = (e.clientY - rect.top) / rect.height;
+              tx = (0.5 - py) * 7;
+              ty = (px - 0.5) * 7;
+              card.style.setProperty('--glare-x', (px * 100).toFixed(1) + '%');
+              card.style.setProperty('--glare-y', (py * 100).toFixed(1) + '%');
+              card.style.setProperty('--glare-opacity', '1');
+              if (!hovering) {
+                hovering = true;
+                if (!rafId) rafId = requestAnimationFrame(animateTilt);
+              }
+            });
+
+            card.addEventListener('mouseleave', () => {
+              hovering = false;
+              tx = 0;
+              ty = 0;
+              card.style.setProperty('--glare-opacity', '0');
+              if (!rafId) rafId = requestAnimationFrame(animateTilt);
+            });
+          });
+
+          // 5. Magnetic Pull on Primary & Secondary CTA Buttons
+          document.querySelectorAll('.contained-button, .outlined-button').forEach((btn) => {
+            btn.addEventListener('mousemove', (e) => {
+              const rect = btn.getBoundingClientRect();
+              const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
+              const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.16;
+              btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+              btn.style.transform = '';
+            });
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

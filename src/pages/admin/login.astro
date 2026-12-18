@@ -1,0 +1,103 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NawatLogo from '../../components/NawatLogo.astro';
+import { getAdminSession } from '../../lib/auth';
+
+if (getAdminSession(Astro.cookies)) {
+  return Astro.redirect('/admin');
+}
+---
+
+<Layout title="Admin Login — NAWAT" locale="en" noindex={true}>
+  <section class="bg-bgDark1 relative flex min-h-screen items-center justify-center px-4 py-12">
+    <div class="next-ambient-glow pointer-events-none absolute inset-0"></div>
+
+    <div class="card next-card-accent relative z-10 w-full max-w-md p-8 sm:p-10">
+      <div class="mb-8 flex items-center gap-3">
+        <NawatLogo size={36} />
+        <div>
+          <h1 class="font-Inter text-primaryText text-lg font-bold tracking-wider">NAWAT ADMIN</h1>
+          <p class="text-secondaryText text-xs">Authorized Personnel Only</p>
+        </div>
+      </div>
+
+      <form id="admin-login-form" class="space-y-5">
+        <div>
+          <label for="admin-email" class="text-primaryText mb-2 block text-xs font-medium">
+            Admin Email
+          </label>
+          <input
+            id="admin-email"
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="admin@nawat-elmenia.dz"
+            class="form-input"
+          />
+        </div>
+
+        <div>
+          <label for="admin-password" class="text-primaryText mb-2 block text-xs font-medium">
+            Password
+          </label>
+          <input
+            id="admin-password"
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            class="form-input"
+          />
+        </div>
+
+        <p id="login-error" class="text-primaryColor hidden text-xs" role="alert"></p>
+
+        <button type="submit" id="login-btn" class="contained-button w-full py-3 text-sm">
+          Sign In
+        </button>
+      </form>
+
+      <div class="border-mainBorderDarker mt-6 border-t pt-5 text-center">
+        <a href="/" class="text-secondaryText hover:text-primaryText text-xs transition-colors">
+          ← Return to Public Platform
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.addEventListener('astro:page-load', () => {
+      const form = document.getElementById('admin-login-form');
+      const errorBox = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (errorBox) errorBox.classList.add('hidden');
+        if (btn) btn.disabled = true;
+
+        const fd = new FormData(form);
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: fd.get('email'),
+              password: fd.get('password'),
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Authentication failed.');
+          window.location.href = '/admin';
+        } catch (err) {
+          if (errorBox) {
+            errorBox.textContent = err instanceof Error ? err.message : 'Login failed.';
+            errorBox.classList.remove('hidden');
+          }
+          if (btn) btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</Layout>

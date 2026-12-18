@@ -1,0 +1,218 @@
+---
+import NawatLogo from './NawatLogo.astro';
+import { getLocalePath, switchLocalePath, translations } from '../i18n/translations';
+import type { Locale } from '../lib/types';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'ar' } = Astro.props;
+const t = translations[locale];
+const currentPath = Astro.url.pathname;
+
+const navbarLinks = [
+  { label: t.nav.home, href: getLocalePath(locale, '/') },
+  { label: t.nav.vision, href: getLocalePath(locale, '/vision') },
+  { label: t.nav.programs, href: getLocalePath(locale, '/programs') },
+  { label: t.nav.initiatives, href: getLocalePath(locale, '/initiatives') },
+  { label: t.nav.voice, href: getLocalePath(locale, '/voice') },
+  { label: t.nav.about, href: getLocalePath(locale, '/about') },
+  { label: t.nav.contact, href: getLocalePath(locale, '/contact') },
+];
+
+const isActive = (href: string) => {
+  const normalizedCurrent = currentPath.replace(/\/$/, '') || '/';
+  const normalizedHref = href.replace(/\/$/, '') || '/';
+  return normalizedCurrent === normalizedHref;
+};
+
+const locales: { code: Locale; label: string }[] = [
+  { code: 'ar', label: 'AR' },
+  { code: 'fr', label: 'FR' },
+  { code: 'en', label: 'EN' },
+];
+---
+
+<header
+  class="fixed top-0 right-0 left-0 z-40 transition-all duration-500"
+  id="main-nav"
+>
+  <div class="content-container pt-4">
+    <nav
+      class="border-mainBorderFaintest bg-bgDark1/70 flex h-16 items-center justify-between gap-4 rounded-2xl border px-5 backdrop-blur-2xl transition-all duration-500"
+      aria-label="Main navigation"
+    >
+      <a
+        href={getLocalePath(locale, '/')}
+        class="group flex items-center gap-3 focus-visible:outline-none"
+        aria-label="NAWAT Home"
+      >
+        <NawatLogo size={32} />
+        <div class="flex items-baseline gap-2.5">
+          <span class="font-Inter text-primaryText text-base font-bold tracking-[0.24em]">
+            NAWAT
+          </span>
+          <span class="text-secondaryText/60 hidden text-[10px] tracking-widest xl:inline">
+            • {t.location}
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <div class="hidden items-center gap-1 lg:flex">
+        {
+          navbarLinks.map(({ href, label }) => {
+            const active = isActive(href);
+            return (
+              <a
+                href={href}
+                class:list={[
+                  'relative rounded-full px-3 py-1.5 text-[13px] font-medium transition-all duration-300 xl:px-3.5',
+                  active
+                    ? 'text-primaryText bg-white/[0.06]'
+                    : 'text-secondaryText hover:text-primaryText',
+                ]}
+                {...(active ? { 'aria-current': 'page' } : {})}
+              >
+                {label}
+                {active && (
+                  <span class="bg-primaryColor absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full" />
+                )}
+              </a>
+            );
+          })
+        }
+      </div>
+
+      <!-- Language Switcher + CTA -->
+      <div class="hidden items-center gap-3 lg:flex">
+        <div
+          class="border-mainBorderFaintest bg-bgDark2/70 flex items-center rounded-full border p-0.5"
+          role="group"
+          aria-label="Language switcher"
+        >
+          {
+            locales.map(({ code, label }) => (
+              <a
+                href={switchLocalePath(currentPath, code)}
+                class:list={[
+                  'font-Inter rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-300',
+                  locale === code
+                    ? 'bg-primaryColor text-white'
+                    : 'text-secondaryText hover:text-primaryText',
+                ]}
+                aria-current={locale === code ? 'true' : undefined}
+              >
+                {label}
+              </a>
+            ))
+          }
+        </div>
+
+        <a
+          href={getLocalePath(locale, '/voice')}
+          class="contained-button px-5 py-2 text-xs font-semibold"
+        >
+          {t.hero.ctaVoice}
+        </a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button
+        class="border-mainBorderSubtler bg-bgDark2/80 hover:border-primaryColor/50 flex h-9 w-9 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-full border lg:hidden"
+        id="mobile-menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        type="button"
+      >
+        <span class="bg-primaryText block h-0.5 w-4 rounded-full"></span>
+        <span class="bg-primaryColor block h-0.5 w-4 rounded-full"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Mobile Menu Drawer -->
+  <div
+    class="bg-bgDark1/98 border-mainBorderSubtler mx-4 mt-2 hidden flex-col gap-1.5 rounded-2xl border p-5 backdrop-blur-2xl lg:hidden"
+    id="mobile-menu"
+  >
+    {
+      navbarLinks.map(({ href, label }) => (
+        <a
+          href={href}
+          class:list={[
+            'mobile-nav-link rounded-xl px-4 py-3 text-sm font-medium transition-colors',
+            isActive(href)
+              ? 'bg-primaryColor/15 text-primaryText border-primaryColor/30 border'
+              : 'text-secondaryText hover:bg-bgDark3 hover:text-primaryText',
+          ]}
+        >
+          {label}
+        </a>
+      ))
+    }
+
+    <div class="border-mainBorderDarker mt-3 flex items-center justify-between border-t pt-4">
+      <div class="border-mainBorderSubtler bg-bgDark2 flex items-center rounded-full border p-1">
+        {
+          locales.map(({ code, label }) => (
+            <a
+              href={switchLocalePath(currentPath, code)}
+              class:list={[
+                'font-Inter rounded-full px-3 py-1 text-xs font-semibold transition-all',
+                locale === code
+                  ? 'bg-primaryColor text-white'
+                  : 'text-secondaryText hover:text-primaryText',
+              ]}
+            >
+              {label}
+            </a>
+          ))
+        }
+      </div>
+
+      <a href={getLocalePath(locale, '/voice')} class="contained-button px-5 py-2.5 text-xs">
+        {t.hero.ctaVoice}
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const initNavbar = () => {
+    const toggle = document.getElementById('mobile-menu-toggle');
+    const menu = document.getElementById('mobile-menu');
+
+    const closeMenu = () => {
+      menu?.classList.add('hidden');
+      menu?.classList.remove('flex');
+      toggle?.setAttribute('aria-expanded', 'false');
+    };
+
+    toggle?.addEventListener('click', () => {
+      const isOpen = menu?.classList.contains('flex');
+      if (isOpen) {
+        closeMenu();
+      } else {
+        menu?.classList.remove('hidden');
+        menu?.classList.add('flex');
+        toggle?.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu?.classList.contains('flex')) {
+        closeMenu();
+        toggle?.focus();
+      }
+    });
+  };
+
+  document.addEventListener('astro:page-load', initNavbar);
+</script>

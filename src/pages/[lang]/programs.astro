@@ -1,0 +1,11 @@
+---
+import ProgramsPage from '../../components/pages/ProgramsPage.astro';
+import type { Locale } from '../../lib/types';
+
+const { lang } = Astro.params;
+if (lang !== 'fr' && lang !== 'en') {
+  return Astro.redirect('/404');
+}
+---
+
+<ProgramsPage locale={lang as Locale} />

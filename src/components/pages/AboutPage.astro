@@ -1,0 +1,93 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../Navbar.astro';
+import Footer from '../Footer.astro';
+import ScrollUpButton from '../ScrollUpButton.astro';
+import { translations } from '../../i18n/translations';
+import { getFounderProfile } from '../../lib/db';
+import type { Locale } from '../../lib/types';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'ar' } = Astro.props;
+const t = translations[locale];
+const founder = await getFounderProfile();
+
+const profileSections = [
+  { key: 'education', label: t.about.sections.education, value: founder.education[locale] },
+  {
+    key: 'professional_background',
+    label: t.about.sections.professional_background,
+    value: founder.professional_background[locale],
+  },
+  {
+    key: 'digital_innovation',
+    label: t.about.sections.digital_innovation,
+    value: founder.digital_innovation[locale],
+  },
+  {
+    key: 'projects_achievements',
+    label: t.about.sections.projects_achievements,
+    value: founder.projects_achievements[locale],
+  },
+  {
+    key: 'community_activities',
+    label: t.about.sections.community_activities,
+    value: founder.community_activities[locale],
+  },
+  {
+    key: 'youth_vision',
+    label: t.about.sections.youth_vision,
+    value: founder.youth_vision[locale],
+  },
+];
+---
+
+<Layout
+  title={`${t.nav.about} — ${t.brand}`}
+  description={founder.bio[locale]}
+  locale={locale}
+>
+  <Navbar locale={locale} />
+
+  <section class="bg-bgDark1 relative overflow-hidden pt-32 pb-16 md:pt-44">
+    <div class="next-ambient-glow pointer-events-none absolute inset-0"></div>
+    <div class="content-container relative z-10 max-w-4xl">
+      <span class="block-subtitle">{t.about.subtitle}</span>
+      <h1 class="block-big-title mt-4">{t.about.title}</h1>
+      <div class="card next-card-accent mt-8 p-8">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h2 class="text-primaryText text-2xl font-bold">{founder.name[locale]}</h2>
+            <p class="text-primaryColor mt-1 text-sm font-semibold">{founder.role[locale]}</p>
+          </div>
+          <span class="badge-neutral self-start">{founder.location[locale]}</span>
+        </div>
+        <p class="text-secondaryText mt-5 text-base leading-relaxed">{founder.bio[locale]}</p>
+      </div>
+      <p class="text-secondaryText/80 mt-4 text-xs">{t.about.editableNote}</p>
+    </div>
+  </section>
+
+  <section class="bg-bgDark2 border-mainBorderDarker border-t py-16 pb-24">
+    <div class="content-container max-w-4xl">
+      <div class="fade-in grid gap-6 md:grid-cols-2">
+        {
+          profileSections.map((sec) => (
+            <article class="card p-7">
+              <h3 class="text-primaryColor text-xs font-bold tracking-wider uppercase">
+                {sec.label}
+              </h3>
+              <p class="text-secondaryText mt-3 text-sm leading-relaxed">{sec.value}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <Footer locale={locale} />
+  <ScrollUpButton />
+</Layout>
