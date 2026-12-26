@@ -1,4 +1,4 @@
-﻿import type { Locale, InitiativeStatus, SubmissionCategory, SubmissionStatus } from '../lib/types';
+import type { Locale, InitiativeStatus, SubmissionCategory, SubmissionStatus } from '../lib/types';
 
 export function getDirection(locale: Locale): 'rtl' | 'ltr' {
   return locale === 'ar' ? 'rtl' : 'ltr';
@@ -37,6 +37,7 @@ export const translations = {
       vision: 'رؤيتنا',
       programs: 'برامجنا',
       initiatives: 'المبادرات والمشاريع',
+      library: 'المكتبة',
       voice: 'صوت الشباب',
       about: 'عن المؤسس',
       contact: 'تواصل معنا',
@@ -228,6 +229,7 @@ export const translations = {
       vision: 'Notre Vision',
       programs: 'Programmes',
       initiatives: 'Initiatives & Projets',
+      library: 'Bibliothèque',
       voice: 'Voix des Jeunes',
       about: 'À propos',
       contact: 'Contact',
@@ -418,6 +420,7 @@ export const translations = {
       vision: 'Our Vision',
       programs: 'Our Program',
       initiatives: 'Initiatives & Projects',
+      library: 'Library',
       voice: 'Youth Voice',
       about: 'About',
       contact: 'Contact',

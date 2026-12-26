@@ -28,4 +28,15 @@ const blog = defineCollection({
     }),
 });
 
-export const collections = { blog };
+const books = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/books' }),
+  schema: z.object({
+    order: z.number(),
+    title: z.string(),
+    subtitle: z.string(),
+    description: z.string(),
+    audience: z.string(),
+  }),
+});
+
+export const collections = { blog, books };

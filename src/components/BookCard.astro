@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getLocalePath } from '../i18n/translations';
+import { libraryText } from '../lib/library';
+import type { Locale } from '../lib/types';
+
+interface Props {
+  book: CollectionEntry<'books'>;
+  locale: Locale;
+}
+
+const { book, locale } = Astro.props;
+const l = libraryText[locale];
+const href = getLocalePath(locale, `/library/${book.id}`);
+---
+
+<article class="card flex h-full flex-col p-4 sm:p-5">
+  <a href={href} class="group block" aria-label={book.data.title}>
+    <div
+      dir="rtl"
+      lang="ar"
+      class="border-mainBorderSubtler font-Arabic relative flex aspect-[3/4] flex-col items-center justify-between overflow-hidden rounded-xl border bg-black p-5 text-center transition-transform duration-300 group-hover:-translate-y-1"
+    >
+      <img src="/logo-mark.png" alt="" width="112" height="112" class="h-auto w-2/5" loading="lazy" />
+      <div>
+        <p class="text-primaryText text-lg leading-snug font-bold">{book.data.title}</p>
+        <p class="text-secondaryText mt-2 text-xs leading-relaxed">{book.data.subtitle}</p>
+      </div>
+      <p class="text-primaryColor text-[11px] font-bold">منصة نواة</p>
+      <span class="bg-primaryColor absolute inset-y-0 right-0 w-1.5"></span>
+    </div>
+  </a>
+  <p dir="rtl" lang="ar" class="font-Arabic text-secondaryText mt-4 flex-1 text-sm leading-relaxed">
+    {book.data.description}
+  </p>
+  <div class="mt-4 flex flex-col gap-2">
+    <a href={href} class="contained-button py-2.5 text-xs">{l.read}</a>
+    <a href={`/books/${book.id}.pdf`} download class="outlined-button flex justify-center py-2.5 text-xs">
+      {l.download}
+    </a>
+  </div>
+</article>

@@ -16,6 +16,7 @@ const navbarLinks = [
   { label: t.nav.vision, href: getLocalePath(locale, '/vision') },
   { label: t.nav.programs, href: getLocalePath(locale, '/programs') },
   { label: t.nav.initiatives, href: getLocalePath(locale, '/initiatives') },
+  { label: t.nav.library, href: getLocalePath(locale, '/library') },
   { label: t.nav.voice, href: getLocalePath(locale, '/voice') },
   { label: t.nav.about, href: getLocalePath(locale, '/about') },
   { label: t.nav.contact, href: getLocalePath(locale, '/contact') },
@@ -50,14 +51,14 @@ const locales: { code: Locale; label: string }[] = [
           <span class="font-Inter text-primaryText text-sm font-bold tracking-[0.22em] sm:text-base sm:tracking-[0.24em]">
             NAWAT
           </span>
-          <span class="text-secondaryText/60 hidden text-[10px] tracking-widest xl:inline">
+          <span class="text-secondaryText/60 hidden text-[10px] tracking-widest 2xl:inline">
             • {t.location}
           </span>
         </div>
       </a>
 
       <!-- Desktop Navigation -->
-      <div class="hidden items-center gap-1 lg:flex">
+      <div class="hidden items-center gap-0.5 xl:flex">
         {
           navbarLinks.map(({ href, label }) => {
             const active = isActive(href);
@@ -65,7 +66,7 @@ const locales: { code: Locale; label: string }[] = [
               <a
                 href={href}
                 class:list={[
-                  'relative rounded-full px-3 py-1.5 text-[13px] font-medium transition-all duration-300 xl:px-3.5',
+                  'relative rounded-full px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-all duration-300',
                   active
                     ? 'text-primaryText bg-white/[0.06]'
                     : 'text-secondaryText hover:text-primaryText',
@@ -83,7 +84,7 @@ const locales: { code: Locale; label: string }[] = [
       </div>
 
       <!-- Desktop Language Switcher + CTA -->
-      <div class="hidden items-center gap-3 lg:flex">
+      <div class="hidden items-center gap-3 xl:flex">
         <div
           class="border-mainBorderFaintest bg-bgDark2/70 flex items-center rounded-full border p-0.5"
           role="group"
@@ -107,13 +108,13 @@ const locales: { code: Locale; label: string }[] = [
           }
         </div>
 
-        <a href={getLocalePath(locale, '/voice')} class="contained-button px-5 py-2 text-xs">
+        <a href={getLocalePath(locale, '/voice')} class="contained-button px-4 py-2 text-xs whitespace-nowrap">
           {t.hero.ctaVoice}
         </a>
       </div>
 
       <!-- Mobile Quick Language + Animated Menu Toggle -->
-      <div class="flex items-center gap-2 lg:hidden">
+      <div class="flex items-center gap-2 xl:hidden">
         <a
           href={switchLocalePath(currentPath, locale === 'ar' ? 'fr' : locale === 'fr' ? 'en' : 'ar')}
           class="font-Inter border-mainBorderFaintest bg-bgDark2/80 text-secondaryText hover:text-primaryText flex h-9 items-center rounded-xl border px-2.5 text-[11px] font-bold tracking-wider uppercase active:scale-95"
@@ -145,7 +146,7 @@ const locales: { code: Locale; label: string }[] = [
 
   <!-- Luxury Full-Screen Mobile Glass Drawer -->
   <div
-    class="bg-bgDark1/96 pointer-events-none fixed inset-0 top-[4.5rem] z-50 flex flex-col justify-between overflow-y-auto px-5 pt-4 pb-8 opacity-0 backdrop-blur-2xl transition-all duration-300 lg:hidden"
+    class="bg-bgDark1/96 pointer-events-none fixed inset-0 top-[4.5rem] z-50 flex flex-col justify-between overflow-y-auto px-5 pt-4 pb-8 opacity-0 backdrop-blur-2xl transition-all duration-300 xl:hidden"
     id="mobile-menu"
     aria-hidden="true"
   >

@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Navbar from '../Navbar.astro';
 import Footer from '../Footer.astro';
 import ProgramIcon from '../ProgramIcon.astro';
+import LibrarySection from '../LibrarySection.astro';
 import ScrollUpButton from '../ScrollUpButton.astro';
 import { getLocalePath, pickLocalized, translations } from '../../i18n/translations';
 import { getActivities, getInitiatives, getPrograms } from '../../lib/db';
@@ -60,6 +61,13 @@ const orbs = [
 
     <!-- ══════════ HERO (DONNER.X / LABNEXA SIGNATURE) ══════════ -->
     <section class="relative z-10 flex flex-col items-center px-4 pt-24 pb-12 text-center sm:px-5 sm:pt-32 md:pt-40 md:pb-16">
+      <img
+        src="/logo-mark.png"
+        alt="شعار منصة نواة NAWAT"
+        width="176"
+        height="176"
+        class="animate-fade-in-up mb-6 h-36 w-36 sm:h-44 sm:w-44"
+      />
       <div
         class="animate-fade-in-up mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-bold text-[#F5F5F5] sm:mb-6 sm:px-5 sm:py-2 sm:text-xs"
         style="background: rgba(239,52,71,0.1); border: 1px solid rgba(239,52,71,0.28);"
@@ -190,6 +198,8 @@ const orbs = [
         </div>
       </div>
     </section>
+
+    <LibrarySection locale={locale} />
 
     <!-- ══════════ 5 PROGRAM PILLARS ══════════ -->
     <section class="relative z-10 py-16">

@@ -1,0 +1,9 @@
+---
+import BookPage from '../../components/pages/BookPage.astro';
+import { getBooks } from '../../lib/library';
+
+const book = (await getBooks()).find((b) => b.id === Astro.params.slug);
+if (!book) return Astro.redirect('/404');
+---
+
+<BookPage book={book} locale="ar" />

@@ -1,0 +1,42 @@
+---
+import BookCard from './BookCard.astro';
+import { getLocalePath } from '../i18n/translations';
+import { getBooks, libraryText } from '../lib/library';
+import type { Locale } from '../lib/types';
+
+interface Props {
+  locale: Locale;
+  heading?: boolean;
+}
+
+const { locale, heading = true } = Astro.props;
+const l = libraryText[locale];
+const books = await getBooks();
+---
+
+<section class="relative z-10 py-14" id="library">
+  <div class="content-container">
+    {
+      heading && (
+        <div class="mb-10 text-center">
+          <span class="block-subtitle">{l.subtitle}</span>
+          <h2 class="block-title mt-3">{l.title}</h2>
+          <p class="content-text-gray mt-4">{l.intro}</p>
+          {l.note && <p class="text-secondaryText mt-2 text-xs">{l.note}</p>}
+        </div>
+      )
+    }
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {books.map((book) => <BookCard book={book} locale={locale} />)}
+    </div>
+    {
+      heading && (
+        <div class="mt-8 flex justify-center">
+          <a href={getLocalePath(locale, '/library')} class="outlined-button px-6 py-3 text-sm">
+            {l.all}
+          </a>
+        </div>
+      )
+    }
+  </div>
+</section>

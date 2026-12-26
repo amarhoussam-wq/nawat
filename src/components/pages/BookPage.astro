@@ -1,0 +1,85 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../Navbar.astro';
+import Footer from '../Footer.astro';
+import ScrollUpButton from '../ScrollUpButton.astro';
+import { getLocalePath, translations } from '../../i18n/translations';
+import { libraryText } from '../../lib/library';
+import type { Locale } from '../../lib/types';
+
+interface Props {
+  book: CollectionEntry<'books'>;
+  locale?: Locale;
+}
+
+const { book, locale = 'ar' } = Astro.props;
+const t = translations[locale];
+const l = libraryText[locale];
+const { Content, headings } = await render(book);
+const chapters = headings.filter((h) => h.depth <= 2);
+---
+
+<Layout
+  title={`${book.data.title} — ${t.brand}`}
+  description={book.data.description}
+  locale={locale}
+>
+  <Navbar locale={locale} />
+  <article class="bg-bgDark1 pt-28 pb-24 md:pt-40">
+    <div class="content-container max-w-3xl">
+      <a href={getLocalePath(locale, '/library')} class="text-primaryColor text-sm font-semibold">
+        {l.back}
+      </a>
+      <div dir="rtl" lang="ar" class="font-Arabic mt-6 text-center">
+        <img src="/logo-mark.png" alt="شعار منصة نواة" width="128" height="128" class="mx-auto h-32 w-32" />
+        <h1 class="text-primaryText mt-6 text-3xl leading-snug font-bold sm:text-4xl">
+          {book.data.title}
+        </h1>
+        <p class="text-secondaryText mt-3">{book.data.subtitle}</p>
+        <p class="text-secondaryText/70 mt-2 text-xs">{book.data.audience} • منصة نواة، المنيعة</p>
+      </div>
+      <div class="mt-6 flex justify-center">
+        <a href={`/books/${book.id}.pdf`} download class="contained-button px-7 py-3 text-sm">
+          {l.download}
+        </a>
+      </div>
+
+      <nav dir="rtl" lang="ar" class="card font-Arabic mt-10 p-6" aria-label={l.contents}>
+        <p class="text-primaryText mb-3 font-bold">محتويات الكتاب</p>
+        <ul class="text-secondaryText space-y-2 text-sm">
+          {chapters.map((h) => (
+            <li>
+              <a href={`#${h.slug}`} class="hover:text-primaryText">{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div dir="rtl" lang="ar" class="book-body font-Arabic mt-10">
+        <Content />
+      </div>
+    </div>
+  </article>
+  <Footer locale={locale} />
+  <ScrollUpButton />
+
+  <style is:global>
+    .book-body { color: #c7cdd9; font-size: 1.05rem; line-height: 2; }
+    .book-body h1, .book-body h2, .book-body h3 { color: #f5f5f5; font-weight: 700; line-height: 1.6; scroll-margin-top: 6rem; }
+    .book-body h1 { font-size: 1.8rem; margin-top: 3.5rem; color: #ef3447; }
+    .book-body h2 { font-size: 1.45rem; margin-top: 2.75rem; border-bottom: 1px solid rgb(245 245 245 / 0.1); padding-bottom: 0.5rem; }
+    .book-body h3 { font-size: 1.15rem; margin-top: 1.75rem; }
+    .book-body p, .book-body ul, .book-body ol, .book-body pre, .book-body blockquote, .book-body table { margin-top: 1rem; }
+    .book-body ul { list-style: disc; padding-inline-start: 1.5rem; }
+    .book-body ol { list-style: decimal; padding-inline-start: 1.5rem; }
+    .book-body strong { color: #f5f5f5; }
+    .book-body a { color: #ff6b7a; text-decoration: underline; }
+    .book-body blockquote { border-inline-start: 3px solid #ef3447; padding: 0.5rem 1rem; background: #111827; border-radius: 0.5rem; }
+    .book-body pre { background: #111827 !important; border: 1px solid rgb(245 245 245 / 0.1); border-radius: 0.75rem; padding: 1rem; white-space: pre-wrap; direction: rtl; font-size: 0.92rem; }
+    .book-body pre code { font-family: inherit; }
+    .book-body table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .book-body th, .book-body td { border: 1px solid rgb(245 245 245 / 0.14); padding: 0.45rem 0.6rem; text-align: start; }
+    .book-body th { color: #f5f5f5; background: #171d29; }
+  </style>
+</Layout>
